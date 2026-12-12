@@ -6,8 +6,8 @@ import {summarizeSessions} from "../engine/progress.js";
 import {lessons} from "../content/lessons.js";
 const $=id=>document.getElementById(id);
 const packs=lessons;
-let started=null,errors=0,lockedLength=0,finished=false,previousTyped="";
-const lesson=()=>packs[$("language").value][Number($("lesson").value)||0];
+let started=null,errors=0,lockedLength=0,finished=false,previousTyped="",visibleLessons=[];
+const lesson=()=>visibleLessons[Number($("lesson").value)||0];
 function render(){
  const l=lesson(),states=compareUnits(l.text,$("typing").value),blind=$("mode").value==="blind";
  $("target").replaceChildren();
@@ -20,11 +20,27 @@ function render(){
  $("wpm").textContent=Math.round(m.grossWpm);$("accuracy").textContent=Math.round(m.accuracy)+"%";
  $("title").textContent=l.title;$("badge").textContent=l.verified?"PREVIEW":"PREVIEW · UNVERIFIED";
 }
+function populateLessons(){
+ const lang=$("language").value,level=Number($("level").value)||1;
+ visibleLessons=packs[lang].filter(item=>item.level===level);
+ $("lesson").replaceChildren();
+ visibleLessons.forEach((item,index)=>{
+  const option=document.createElement("option");option.value=String(index);
+  option.textContent=item.title+(item.verified?"":" · अप्रमाणित");$("lesson").append(option);
+ });
+}
+function resetPractice(){
+ $("typing").value="";started=null;errors=0;lockedLength=0;finished=false;previousTyped="";
+ $("hint").textContent="सही अक्षर टाइप गर्दै अघि बढ्नुहोस्।";render();
+}
 function load(){
  const lang=$("language").value;
- $("lesson").replaceChildren();
- packs[lang].forEach((l,i)=>{const option=document.createElement("option");option.value=String(i);option.textContent=l.title+(l.verified?"":" · अप्रमाणित");$("lesson").append(option);});
- $("typing").value="";started=null;errors=0;lockedLength=0;finished=false;previousTyped="";$("hint").textContent="सही अक्षर टाइप गर्दै अघि बढ्नुहोस्।";render();
+ $("level").replaceChildren();
+ [...new Set(packs[lang].map(item=>item.level))].forEach(level=>{
+  const option=document.createElement("option");option.value=String(level);
+  option.textContent=(lang==="ne"?"तह ":"Level ")+level;$("level").append(option);
+ });
+ populateLessons();resetPractice();
 }
 function api(){return window.pywebview?.api;}
 async function refreshHistory(){
@@ -43,7 +59,8 @@ async function refreshHistory(){
  }catch{$("history-list").textContent="स्थानीय अभ्यास इतिहास उपलब्ध छैन।";}
 }
 $("language").addEventListener("change",load);
-$("lesson").addEventListener("change",load);
+$("level").addEventListener("change",()=>{populateLessons();resetPractice();});
+$("lesson").addEventListener("change",resetPractice);
 $("mode").addEventListener("change",()=>{lockedLength=$("typing").value.length;previousTyped=$("typing").value;render();});
 $("typing").addEventListener("keydown",event=>{
  if($("mode").value==="noBackspace"&&event.key==="Backspace")event.preventDefault();
