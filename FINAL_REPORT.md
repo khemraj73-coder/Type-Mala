@@ -25,7 +25,7 @@ Repository: https://github.com/khemraj73-coder/Type-Mala
 - Adaptive practice, spaced repetition, games and custom text.
 - Profiles, classroom/kiosk support and certificates.
 - Accessibility audit, keyboard-only navigation, screen-reader checks, full localization, themes and sound controls.
-- Windows 10/11 clean-machine startup, WebView2 runtime handling, portable build, installer and signed release artifact. A Windows CI build job is now configured, but its first build has not yet completed.
+- Windows 10/11 clean-machine startup, WebView2 runtime handling, installation smoke test and signed release. CI now builds the Windows application folder and installer successfully, but the packaged application has not yet been launched on a clean machine.
 - Dependency, licence, privacy, security and performance audits.
 - Successful CI on the latest commit.
 
