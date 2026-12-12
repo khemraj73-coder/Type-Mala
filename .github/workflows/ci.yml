@@ -28,7 +28,7 @@ jobs:
       - run: npm test
       - run: python -m pytest
       - run: python -m ruff check .
-      - run: python -m PyInstaller --noconfirm --clean --windowed --name Type-Mala --add-data "web;web" launcher.py
+      - run: python -m PyInstaller --noconfirm --clean --windowed --name Type-Mala --paths src --collect-all webview --add-data "web;web" launcher.py
       - uses: actions/upload-artifact@v4
         with:
           name: Type-Mala-Windows-x64
