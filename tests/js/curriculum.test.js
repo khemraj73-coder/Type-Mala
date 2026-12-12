@@ -10,6 +10,6 @@ test("lesson ids are unique and all draft content is labelled unverified",()=>{
  for(const lesson of all){assert.ok(lesson.text.trim().length>0);assert.equal(lesson.verified,false);}
 });
 test("lessons have eight-level progression",()=>{
- assert.deepEqual([...new Set(lessons.ne.map(x=>x.level))],[1,2,3,4,5]);
- assert.deepEqual([...new Set(lessons.en.map(x=>x.level))],[1,2,3,4,5]);
+ assert.deepEqual([...new Set(lessons.ne.map(x=>x.level))],[1,2,3,4,5,6,7,8]);
+ assert.deepEqual([...new Set(lessons.en.map(x=>x.level))],[1,2,3,4,5,6,7,8]);
 });
