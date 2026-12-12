@@ -20,6 +20,12 @@ class Api:
     def export_sessions(self):
         return self.storage.export_sessions()
 
+    def create_backup(self):
+        return self.storage.create_backup()
+
+    def restore_backup(self, backup):
+        return {"imported": self.storage.restore_backup(backup)}
+
     def delete_all_data(self):
         self.storage.delete_all()
         return {"ok": True}
