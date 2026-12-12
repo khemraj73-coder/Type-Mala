@@ -1,22 +1,38 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Khemraj Bhattarai
-"""Launch a real Edge WebView2 window on a Windows CI runner and close it cleanly."""
+"""Launch the real Type-Mala UI in Edge WebView2 on a Windows CI runner."""
+import sys
 import threading
+from pathlib import Path
+
 import webview
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from type_mala.bridge import Api  # noqa: E402
+
+page = ROOT / "web" / "index.html"
+if not page.is_file():
+    raise FileNotFoundError(page)
+
 window = webview.create_window(
-    "Type-Mala WebView2 smoke test",
-    html="<html><meta charset='utf-8'><body><h1>टाइप-माला</h1><p>Devanagari WebView2 smoke test</p></body></html>",
-    width=640,
-    height=420,
+    "Type-Mala · टाइप-माला — WebView2 smoke test",
+    page.as_uri(),
+    js_api=Api(),
+    width=1080,
+    height=800,
+    min_size=(720, 600),
 )
 
-def close_window():
-    window.destroy()
 
 def on_loaded():
-    timer = threading.Timer(5, close_window)
+    title = window.evaluate_js("document.title")
+    if not title or "Type-Mala" not in title:
+        raise RuntimeError(f"Type-Mala UI did not load correctly: {title!r}")
+    timer = threading.Timer(6, window.destroy)
     timer.daemon = True
     timer.start()
+
 
 webview.start(on_loaded, gui="edgechromium", debug=False)
