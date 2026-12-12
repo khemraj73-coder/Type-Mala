@@ -1,10 +1,16 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Khemraj Bhattarai
 import json
+import math
 import sqlite3
 from pathlib import Path
 
 from platformdirs import user_data_dir
+
+BACKUP_VERSION = 1
+MAX_BACKUP_BYTES = 5 * 1024 * 1024
+MAX_BACKUP_SESSIONS = 10_000
+MAX_TYPED_LENGTH = 50_000
 
 
 def database_path():
@@ -32,39 +38,63 @@ class Storage:
         db.execute("PRAGMA journal_mode=WAL")
         return db
 
-    def save_session(self, session):
+    @staticmethod
+    def validate_session(session):
         required = ("lesson_id", "language", "typed", "wpm", "accuracy", "errors")
         if not isinstance(session, dict) or any(key not in session for key in required):
             raise ValueError("Session is missing required fields")
         if session["language"] not in ("en", "ne"):
             raise ValueError("Unsupported language")
-        wpm = float(session["wpm"])
-        accuracy = float(session["accuracy"])
-        errors = int(session["errors"])
-        if not (0 <= wpm <= 1000 and 0 <= accuracy <= 100 and errors >= 0):
-            raise ValueError("Session metrics are outside allowed bounds")
-        with self.connect() as db:
+        if not isinstance(session["lesson_id"], str) or not 1 <= len(session["lesson_id"]) <= 100:
+            raise ValueError("Invalid lesson identifier")
+        if not isinstance(session["typed"], str) or len(session["typed"]) > MAX_TYPED_LENGTH:
+            raise ValueError("Invalid typed text")
+        try:
+            wpm = float(session["wpm"])
+            accuracy = float(session["accuracy"])
+            errors = int(session["errors"])
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("Invalid session metrics") from exc
+        if not (math.isfinite(wpm) and 0 <= wpm <= 1000):
+            raise ValueError("WPM is outside allowed bounds")
+        if not (math.isfinite(accuracy) and 0 <= accuracy <= 100):
+            raise ValueError("Accuracy is outside allowed bounds")
+        if isinstance(session["errors"], bool) or errors < 0 or errors != session["errors"]:
+            raise ValueError("Error count is outside allowed bounds")
+        return wpm, accuracy, errors
+
+    def insert_session(self, db, session):
+        wpm, accuracy, errors = self.validate_session(session)
+        created_at = session.get("created_at")
+        if created_at is not None and (not isinstance(created_at, str) or len(created_at) > 100):
+            raise ValueError("Invalid session timestamp")
+        if created_at:
+            db.execute(
+                """INSERT INTO sessions
+                    (created_at, lesson_id, language, typed, wpm, accuracy, errors, payload)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                (created_at, session["lesson_id"], session["language"], session["typed"],
+                 wpm, accuracy, errors, json.dumps(session, ensure_ascii=False)),
+            )
+        else:
             db.execute(
                 """INSERT INTO sessions
                     (lesson_id, language, typed, wpm, accuracy, errors, payload)
                     VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                (
-                    str(session["lesson_id"]),
-                    session["language"],
-                    str(session["typed"]),
-                    wpm,
-                    accuracy,
-                    errors,
-                    json.dumps(session, ensure_ascii=False),
-                ),
+                (session["lesson_id"], session["language"], session["typed"], wpm,
+                 accuracy, errors, json.dumps(session, ensure_ascii=False)),
             )
+
+    def save_session(self, session):
+        with self.connect() as db:
+            self.insert_session(db, session)
 
     def session_count(self):
         with self.connect() as db:
             return db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
 
     def list_sessions(self, limit=500):
-        limit = max(1, min(int(limit), 5000))
+        limit = max(1, min(int(limit), MAX_BACKUP_SESSIONS))
         with self.connect() as db:
             rows = db.execute(
                 """SELECT id, created_at, lesson_id, language, typed, wpm, accuracy, errors
@@ -74,7 +104,34 @@ class Storage:
         return [dict(row) for row in rows]
 
     def export_sessions(self):
-        return self.list_sessions(5000)
+        return self.list_sessions(MAX_BACKUP_SESSIONS)
+
+    def create_backup(self):
+        backup = {"app": "Type-Mala", "version": BACKUP_VERSION,
+                  "sessions": self.export_sessions()}
+        encoded = json.dumps(backup, ensure_ascii=False, separators=(",", ":"))
+        if len(encoded.encode("utf-8")) > MAX_BACKUP_BYTES:
+            raise ValueError("Backup exceeds the maximum supported size")
+        return backup
+
+    def restore_backup(self, backup):
+        if not isinstance(backup, dict) or backup.get("app") != "Type-Mala":
+            raise ValueError("This is not a Type-Mala backup")
+        if backup.get("version") != BACKUP_VERSION:
+            raise ValueError("Unsupported backup version")
+        sessions = backup.get("sessions")
+        if not isinstance(sessions, list) or len(sessions) > MAX_BACKUP_SESSIONS:
+            raise ValueError("Invalid backup session list")
+        try:
+            encoded = json.dumps(backup, ensure_ascii=False).encode("utf-8")
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Backup contains unsupported values") from exc
+        if len(encoded) > MAX_BACKUP_BYTES:
+            raise ValueError("Backup exceeds the maximum supported size")
+        with self.connect() as db:
+            for session in sessions:
+                self.insert_session(db, session)
+        return len(sessions)
 
     def delete_all(self):
         with self.connect() as db:
