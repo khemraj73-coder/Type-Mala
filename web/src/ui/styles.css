@@ -4,3 +4,13 @@
 .custom-panel summary{cursor:pointer;color:#cbd8e9;font-weight:600;margin-bottom:10px}
 .custom-panel textarea{margin-top:12px;min-height:90px}
 .custom-panel small{display:block;color:#9eacc0;margin-top:8px}
+
+:root{--font-scale:1}body{font-size:calc(16px * var(--font-scale))}
+.high-contrast{background:#000;color:#fff}.high-contrast .card,.high-contrast .custom-panel,.high-contrast #target{background:#000;border:2px solid #fff;color:#fff}
+.high-contrast button,.high-contrast select,.high-contrast textarea{background:#000;color:#fff;border:2px solid #fff}
+.reduced-motion *, .reduced-motion *::before,.reduced-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+:focus-visible{outline:3px solid #ffd166!important;outline-offset:3px}
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:center}
+.settings-grid label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.game-target{background:#111c2b;border-radius:12px;padding:18px;margin:12px 0;font-size:22px;line-height:1.8}
+.muted{color:#aab8ca;font-size:12px}
