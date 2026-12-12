@@ -1,5 +1,9 @@
 name: CI
 on: [push, pull_request]
+
+concurrency:
+  group: type-mala-ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
