@@ -182,10 +182,27 @@ try{for(const name of JSON.parse(localStorage.getItem("type-mala-profiles")||'["
  if(![...$("active-profile").options].some(o=>o.value===name)){const o=document.createElement("option");o.value=name;o.textContent=name;$("active-profile").append(o);}
 }}catch{}
 function updateLayoutInfo(){
- const id=$("keyboard-layout").value,coverage=layoutCoverage(id);
- $("layout-status").textContent=coverage.supported+" / "+(coverage.supported+coverage.missing)+" keys mapped · "+(layouts[id].verified?"Verified":"Experimental — review required");
+ const id=$("keyboard-layout").value,layout=layouts[id],coverage=layoutCoverage(id),shift=$("keyboard-shift").checked;
+ $("layout-status").textContent=coverage.supported+" / "+(coverage.supported+coverage.missing)+" keys mapped · "+(layout.verified?"Verified":"Reference map — physical verification required");
+ const rows=[["Backquote","Digit1","Digit2","Digit3","Digit4","Digit5","Digit6","Digit7","Digit8","Digit9","Digit0","Minus","Equal"],
+ ["KeyQ","KeyW","KeyE","KeyR","KeyT","KeyY","KeyU","KeyI","KeyO","KeyP","BracketLeft","BracketRight","Backslash"],
+ ["KeyA","KeyS","KeyD","KeyF","KeyG","KeyH","KeyJ","KeyK","KeyL","Semicolon","Quote"],
+ ["KeyZ","KeyX","KeyC","KeyV","KeyB","KeyN","KeyM","Comma","Period","Slash"]];
+ const host=$("keyboard-visual");host.replaceChildren();
+ rows.forEach(row=>{
+  const line=document.createElement("div");line.className="keyboard-row";
+  row.forEach(code=>{
+   const key=document.createElement("span");key.className="keyboard-key";
+   const output=shift?(layout.shifted[code]??layout.map[code]):layout.map[code];
+   key.textContent=(code.startsWith("Key")?code.slice(3):code.replace("Digit",""))+" · "+(output??"—");
+   key.setAttribute("aria-label",code+" outputs "+(output??"unmapped"));
+   line.append(key);
+  });
+  host.append(line);
+ });
 }
 $("keyboard-layout").addEventListener("change",updateLayoutInfo);
+$("keyboard-shift").addEventListener("change",updateLayoutInfo);
 async function finishGame(){
  if($("game-input").disabled)return;
  if(gameTimer){clearInterval(gameTimer);gameTimer=null;}
