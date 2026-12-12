@@ -17,9 +17,14 @@ Type-Mala remains a development prototype, not a release-ready Windows applicati
 - [ ] Phase 11 — release polish and complete community documentation remain.
 
 ## Verification evidence
-- GitHub Actions run #58 on commit 01e4178 passed: dependency installation, 15 JavaScript tests, 4 Python tests and Ruff lint.
-- GitHub Actions run #71 passed on commit 40ac8f1: 17 JavaScript tests, 8 Python tests and Ruff lint passed. Run #81 passed on commit c417023: UI node --check, all 17 JavaScript tests, all 8 Python tests and Ruff lint passed. The newest lesson-level navigation and extra-grapheme feedback commits were made after run #81; fresh CI is pending.
-- No Windows GUI launch, PyInstaller build, installer build, screen-reader check or latency measurement has been completed.
+- GitHub Actions run #122 passed both Ubuntu tests and Windows packaging, including 21 JavaScript tests, 8 Python tests, Ruff, PyInstaller folder build and Inno Setup installer compilation.
+- GitHub Actions run #123 passed both Ubuntu and Windows jobs on the latest main commit. Windows completed validation, PyInstaller packaging and Inno Setup compilation.
+- CI artifacts are build outputs, not official signed releases. Actual Windows GUI launch, WebView2 startup, clean-machine installation, signing and native-language review remain unverified.
+
+## Direct Windows installer delivery
+- Added `.github/workflows/release-windows.yml`. Pushing a version tag matching `v*` runs Windows validation, builds the app and installer, then attaches `Type-Mala-Setup.exe` as a standalone GitHub Release asset (not nested in a ZIP).
+- README now points to the stable direct-EXE URL: https://github.com/khemraj73-coder/Type-Mala/releases/latest/download/Type-Mala-Setup.exe
+- The direct link becomes active only after the first tagged release is published. No version tag has been published by this change alone.
 
 ## New in this iteration
 - Versioned Type-Mala JSON backup format with a 5 MB limit and 10,000-session limit.
@@ -31,7 +36,7 @@ Type-Mala remains a development prototype, not a release-ready Windows applicati
 - Added Python tests for backup round-trip, atomic rollback, unsupported versions and non-finite metrics; added JS completion tests.
 
 ## Next acceptance gates
-1. Obtain a successful CI run on the latest commit.
+1. Publish the first version tag to generate the standalone EXE GitHub Release asset.
 2. Validate actual app startup and keyboard input on clean Windows 10/11 machines with WebView2.
 3. Have a Nepali language reviewer approve all lesson text and verify physical keyboard mappings.
-4. Complete adaptive practice, games, accessibility, profiles and packaging before release.
+4. Complete adaptive practice, games, accessibility and profiles before calling the product feature-complete.
