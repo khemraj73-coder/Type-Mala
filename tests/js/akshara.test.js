@@ -1,8 +1,10 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Khemraj Bhattarai
-import test from "node:test";import assert from "node:assert/strict";import{tokenizeAksharas,compareUnits}from"../../web/src/engine/akshara.js";
-test("simple Devanagari",()=>assert.deepEqual(tokenizeAksharas("कमल"),["क","म","ल"]));
-test("virama conjunct",()=>assert.deepEqual(tokenizeAksharas("क्त"),["क्त"]));
-test("matra stays with base",()=>assert.deepEqual(tokenizeAksharas("कि"),["कि"]));
-test("punctuation and spaces",()=>assert.deepEqual(tokenizeAksharas("घर। छ"),["घ","र","।"," ","छ"]));
-test("pending units",()=>assert.equal(compareUnits("कम","क")[1].status,"pending"));
+import test from "node:test";
+import assert from "node:assert/strict";
+import {tokenizeAksharas,compareUnits,countErrors} from "../../web/src/engine/akshara.js";
+test("groups Nepali conjunct graphemes",()=>assert.deepEqual(tokenizeAksharas("क्षत्रिय"),["क्ष","त्रि","य"]));
+test("keeps vowel signs and nukta attached",()=>assert.deepEqual(tokenizeAksharas("क़ि"),["क़ि"]));
+test("normalizes canonically equivalent text",()=>assert.deepEqual(tokenizeAksharas("का"),tokenizeAksharas("क\u093E")));
+test("keeps punctuation and whitespace",()=>assert.deepEqual(tokenizeAksharas("नमस्ते, घर!"),["न","म","स्","ते",","," ","घ","र","!"]));
+test("compares correct, wrong and pending units",()=>assert.deepEqual(compareUnits("क ख ग","क घ"),[{unit:"क",status:"correct"},{unit:" ",status:"correct"},{unit:"ख",status:"wrong"},{unit:" ",status:"pending"},{unit:"ग",status:"pending"}]));
+test("counts substitutions and inserted units",()=>assert.equal(countErrors("abc","axcd"),2));
+test("handles empty input",()=>assert.deepEqual(tokenizeAksharas(""),[]));
