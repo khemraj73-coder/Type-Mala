@@ -169,14 +169,14 @@ $("font-scale").addEventListener("change",e=>updatePreferences({fontScale:Number
 $("high-contrast").addEventListener("change",e=>updatePreferences({highContrast:e.target.checked}));
 $("reduced-motion").addEventListener("change",e=>updatePreferences({reducedMotion:e.target.checked}));
 $("sound-enabled").addEventListener("change",e=>updatePreferences({soundEnabled:e.target.checked}));
-$("active-profile").addEventListener("change",e=>updatePreferences({profile:e.target.value}));
+$("active-profile").addEventListener("change",e=>{updatePreferences({profile:e.target.value});refreshHistory();});
 $("save-profile").addEventListener("click",()=>{
  const name=$("new-profile").value.trim().slice(0,40);if(!name)return;
  const profiles=JSON.parse(preferenceStorage?.getItem("type-mala-profiles")||'["default"]');
  if(!profiles.includes(name))profiles.push(name);
  preferenceStorage?.setItem("type-mala-profiles",JSON.stringify(profiles));
  if(![...$("active-profile").options].some(o=>o.value===name)){const o=document.createElement("option");o.value=name;o.textContent=name;$("active-profile").append(o);}
- $("active-profile").value=name;$("new-profile").value="";updatePreferences({profile:name});
+ $("active-profile").value=name;$("new-profile").value="";updatePreferences({profile:name});refreshHistory();
 });
 try{for(const name of JSON.parse(localStorage.getItem("type-mala-profiles")||'["default"]')){
  if(![...$("active-profile").options].some(o=>o.value===name)){const o=document.createElement("option");o.value=name;o.textContent=name;$("active-profile").append(o);}
