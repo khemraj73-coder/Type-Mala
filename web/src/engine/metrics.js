@@ -7,5 +7,5 @@ export function calculateMetrics({typed="",expected="",startedAt=0,endedAt=globa
  const correct=typedUnits.reduce((n,x,i)=>n+(x===expectedUnits[i]?1:0),0);
  const errorCount=errors==null?typedUnits.reduce((n,x,i)=>n+(x===expectedUnits[i]?0:1),0)+Math.max(0,typedUnits.length-expectedUnits.length):Math.max(0,Number(errors));
  const grossWpm=typedUnits.length/5/minutes;
- return {grossWpm,netWpm:Math.max(0,grossWpm-errorCount/minutes),cpm:typedUnits.length/minutes,accuracy:typedUnits.length?correct/typedUnits.length*100:100,errors:errorCount,typedUnits:typedUnits.length,expectedUnits:expectedUnits.length,elapsedMs,completed:typedUnits.length>=expectedUnits.length};
+ return {grossWpm,netWpm:Math.max(0,grossWpm-errorCount/minutes),cpm:typedUnits.length/minutes,accuracy:typedUnits.length?correct/typedUnits.length*100:100,errors:errorCount,typedUnits:typedUnits.length,expectedUnits:expectedUnits.length,elapsedMs,completed:typedUnits.length===expectedUnits.length&&typedUnits.every((unit,index)=>unit===expectedUnits[index])};
 }
