@@ -1,0 +1,3 @@
+# Third-party notices
+
+No third-party fonts, sounds, or JavaScript runtime packages are bundled. Runtime dependencies planned: pywebview (BSD-3-Clause) and platformdirs (MIT). Development dependencies: pytest (MIT), Ruff (MIT), PyInstaller (GPL-2.0-or-later with bootloader exception; distribution implications must be reviewed). Audit the full transitive dependency tree before release. The requested permissive-only policy and PyInstaller licensing need reconciliation before shipping binaries.
