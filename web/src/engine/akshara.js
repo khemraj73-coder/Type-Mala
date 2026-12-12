@@ -18,7 +18,7 @@ export function tokenizeAksharas(input=""){
 }
 export function compareUnits(expected,actual){
  const a=tokenizeAksharas(expected),b=tokenizeAksharas(actual);
- return a.map((unit,i)=>({unit,status:i>=b.length?"pending":b[i]===unit?"correct":"wrong"}));
+ return [...a.map((unit,i)=>({unit,status:i>=b.length?"pending":b[i]===unit?"correct":"wrong"})),...b.slice(a.length).map(unit=>({unit,status:"wrong",extra:true}))];
 }
 export function countErrors(expected,actual){
  const a=tokenizeAksharas(expected),b=tokenizeAksharas(actual);
