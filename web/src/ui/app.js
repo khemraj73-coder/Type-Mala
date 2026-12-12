@@ -14,7 +14,7 @@ function render(){
  for(let i=0;i<states.length;i++){
   const span=document.createElement("span");span.className="unit";
   if(!blind){if(states[i].status==="correct")span.classList.add("done");if(states[i].status==="wrong")span.classList.add("wrong");if(i===tokenizeAksharas($("typing").value).length)span.classList.add("current");}
-  span.textContent=states[i].unit;$("target").append(span);
+  span.textContent=blind?"•":states[i].unit;$("target").append(span);
  }
  const m=started?calculateMetrics({typed:$("typing").value,expected:l.text,startedAt:started,errors}):{grossWpm:0,accuracy:100};
  $("wpm").textContent=Math.round(m.grossWpm);$("accuracy").textContent=Math.round(m.accuracy)+"%";
@@ -54,7 +54,7 @@ $("typing").addEventListener("input",()=>{
  if($("mode").value==="noBackspace"&&$("typing").value.length<lockedLength)$("typing").value=$("typing").value.padEnd(lockedLength," ");
  lockedLength=$("typing").value.length;
  errors=countErrors(lesson().text,$("typing").value);
- if($("mode").value==="stop"&&errors){$("typing").value=Array.from($("typing").value).slice(0,-1).join("");errors=countErrors(lesson().text,$("typing").value);}
+ if($("mode").value==="stop"){const typedUnits=tokenizeAksharas($("typing").value),expectedUnits=tokenizeAksharas(lesson().text),last=typedUnits.length-1;if(last>=0&&typedUnits[last]!==expectedUnits[last])$("typing").value=typedUnits.slice(0,-1).join("");errors=countErrors(lesson().text,$("typing").value);}
  render();
 });
 $("reset").addEventListener("click",load);
