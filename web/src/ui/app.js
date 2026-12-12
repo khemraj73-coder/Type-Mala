@@ -6,7 +6,7 @@ import {summarizeSessions} from "../engine/progress.js";
 import {lessons} from "../content/lessons.js";
 const $=id=>document.getElementById(id);
 const packs=lessons;
-let started=null,errors=0,lockedLength=0,finished=false;
+let started=null,errors=0,lockedLength=0,finished=false,previousTyped="";
 const lesson=()=>packs[$("language").value][Number($("lesson").value)||0];
 function render(){
  const l=lesson(),states=compareUnits(l.text,$("typing").value),blind=$("mode").value==="blind";
@@ -24,7 +24,7 @@ function load(){
  const lang=$("language").value;
  $("lesson").replaceChildren();
  packs[lang].forEach((l,i)=>{const option=document.createElement("option");option.value=String(i);option.textContent=l.title+(l.verified?"":" · अप्रमाणित");$("lesson").append(option);});
- $("typing").value="";started=null;errors=0;lockedLength=0;finished=false;$("hint").textContent="सही अक्षर टाइप गर्दै अघि बढ्नुहोस्।";render();
+ $("typing").value="";started=null;errors=0;lockedLength=0;finished=false;previousTyped="";$("hint").textContent="सही अक्षर टाइप गर्दै अघि बढ्नुहोस्।";render();
 }
 function api(){return window.pywebview?.api;}
 async function refreshHistory(){
@@ -44,17 +44,28 @@ async function refreshHistory(){
 }
 $("language").addEventListener("change",load);
 $("lesson").addEventListener("change",load);
-$("mode").addEventListener("change",()=>{lockedLength=$("typing").value.length;render();});
+$("mode").addEventListener("change",()=>{lockedLength=$("typing").value.length;previousTyped=$("typing").value;render();});
 $("typing").addEventListener("keydown",event=>{
  if($("mode").value==="noBackspace"&&event.key==="Backspace")event.preventDefault();
 });
 $("typing").addEventListener("input",()=>{
  if(finished)return;
+ let current=$("typing").value;
+ if($("mode").value==="noBackspace"&&!current.startsWith(previousTyped)){
+  $("typing").value=previousTyped;current=previousTyped;
+  $("hint").textContent="No-backspace मोडमा पहिले टाइप गरेको पाठ मेटाउन मिल्दैन।";
+ }
+ if($("mode").value==="stop"){
+  const typedUnits=tokenizeAksharas(current),expectedUnits=tokenizeAksharas(lesson().text);
+  const validPrefix=typedUnits.every((unit,index)=>unit===expectedUnits[index]);
+  if(!validPrefix){
+   $("typing").value=previousTyped;current=previousTyped;
+   $("hint").textContent="गलत अक्षर रोकियो। सही अक्षर फेरि टाइप गर्नुहोस्।";
+  }
+ }
  if(!started)started=performance.now();
- if($("mode").value==="noBackspace"&&$("typing").value.length<lockedLength)$("typing").value=$("typing").value.padEnd(lockedLength," ");
- lockedLength=$("typing").value.length;
- errors=countErrors(lesson().text,$("typing").value);
- if($("mode").value==="stop"){const typedUnits=tokenizeAksharas($("typing").value),expectedUnits=tokenizeAksharas(lesson().text),last=typedUnits.length-1;if(last>=0&&typedUnits[last]!==expectedUnits[last])$("typing").value=typedUnits.slice(0,-1).join("");errors=countErrors(lesson().text,$("typing").value);}
+ previousTyped=current;lockedLength=current.length;
+ errors=countErrors(lesson().text,current);
  render();
 });
 $("reset").addEventListener("click",load);
@@ -74,6 +85,30 @@ $("export").addEventListener("click",async()=>{
  const csv=[header.join(","),...rows.map(row=>header.map(k=>quote(row[k])).join(","))].join("\r\n");
  const url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));
  const a=document.createElement("a");a.href=url;a.download="type-mala-progress.csv";a.click();URL.revokeObjectURL(url);
+});
+$("backup").addEventListener("click",async()=>{
+ if(!api())return;
+ try{
+  const backup=await api().create_backup();
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="type-mala-backup.json";a.click();URL.revokeObjectURL(url);
+  $("saved").textContent="Backup डाउनलोड भयो। सुरक्षित स्थानमा राख्नुहोस्।";
+ }catch{$("saved").textContent="Backup बनाउन सकिएन।";}
+});
+$("restore").addEventListener("click",()=>$("backup-file").click());
+$("backup-file").addEventListener("change",async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ if(file.size>5*1024*1024){$("saved").textContent="Backup फाइल ५ MB भन्दा ठूलो छ।";event.target.value="";return;}
+ if(!api())return;
+ try{
+  const backup=JSON.parse(await file.text());
+  if(!confirm("यो backup का अभ्यासहरू हालको इतिहासमा थपिनेछन्। जारी राख्ने?"))return;
+  const result=await api().restore_backup(backup);
+  $("saved").textContent=result.imported+" अभ्यास पुनःस्थापना भए।";
+  await refreshHistory();
+ }catch{$("saved").textContent="Backup गलत छ वा पुनःस्थापना गर्न सकिएन।";}
+ finally{event.target.value="";}
 });
 $("clear-history").addEventListener("click",async()=>{
  if(!api()||!confirm("सबै अभ्यास इतिहास स्थायी रूपमा मेटाउने?"))return;
