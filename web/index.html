@@ -18,7 +18,30 @@
 <button id="reset">फेरि सुरु</button><button id="finish">Save result</button>
 <p id="saved" aria-live="polite"></p>
 </section>
-<section class="card history"><div class="stats"><h2>अभ्यास प्रगति</h2><div><b id="total">0</b><small>Sessions</small><b id="best">0</b><small>Best WPM</small></div></div>
+
+<section class="card" aria-labelledby="game-heading">
+<h2 id="game-heading">Typing Sprint · ६० सेकेन्ड खेल</h2>
+<p>समयभित्र देखाइएको वाक्य टाइप गर्नुहोस्।</p>
+<div class="stats"><b id="game-time">60</b><small>Seconds</small></div>
+<div id="game-target" class="game-target" aria-live="polite">खेल सुरु गर्न Start थिच्नुहोस्।</div>
+<textarea id="game-input" aria-label="Typing sprint input" disabled placeholder="खेल सुरु भएपछि यहाँ टाइप गर्नुहोस्"></textarea>
+<button id="game-start">Start game</button><button id="game-stop">Finish game</button><p id="game-result" aria-live="polite"></p>
+</section>
+<section class="card" aria-labelledby="settings-heading">
+<h2 id="settings-heading">Accessibility, Sound & Profiles</h2>
+<div class="settings-grid">
+<label>Font size <select id="font-scale"><option value="0.85">85%</option><option value="1">100%</option><option value="1.2">120%</option><option value="1.4">140%</option><option value="1.6">160%</option></select></label>
+<label><input id="high-contrast" type="checkbox"> High contrast</label>
+<label><input id="reduced-motion" type="checkbox"> Reduce motion</label>
+<label><input id="sound-enabled" type="checkbox"> Sound feedback (off by default)</label>
+<label>Profile <select id="active-profile"><option value="default">default</option></select></label>
+<input id="new-profile" maxlength="40" placeholder="New profile name"><button id="save-profile">Add profile</button>
+</div>
+<p class="muted">Profile selection is currently a local preference; session history is shared, not yet isolated per profile.</p>
+<h3>Keyboard layout</h3><label>Input layout <select id="keyboard-layout"><option value="en-qwerty">English QWERTY</option><option value="ne-phonetic">Nepali phonetic (Roman input)</option></select></label>
+<p id="layout-status" aria-live="polite"></p>
+</section>
+<section class="card history"><div class="stats"><h2>अभ्यास प्रगति</h2><div><b id="total">0</b><small>Sessions</small><b id="best">0</b><small>Best WPM</small><b id="average-wpm">0</b><small>Average WPM</small><b id="average-accuracy">0%</b><small>Average accuracy</small></div></div><p id="plan-message" aria-live="polite">अभ्यास इतिहास उपलब्ध भएपछि व्यक्तिगत सुझाव देखिनेछ।</p>
 <div id="history-list" aria-live="polite">अहिलेसम्म अभ्यास सुरक्षित गरिएको छैन।</div>
 <button id="export">Export CSV</button><button id="backup">Download backup</button><button id="restore">Restore backup</button><input id="backup-file" type="file" accept="application/json,.json" hidden><button id="clear-history" class="danger">Delete all history</button>
 </section>
