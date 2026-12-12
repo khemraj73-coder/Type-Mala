@@ -12,7 +12,7 @@ Type-Mala remains a development prototype, not a release-ready Windows applicati
 - [ ] Phase 6 — games, adaptive practice and custom text not implemented.
 - [ ] Phase 7 — multi-profile, classroom, kiosk and certificates not implemented.
 - [ ] Phase 8 — responsive dark UI; themes, complete localization, accessibility and sound controls remain.
-- [ ] Phase 9 — Windows CI PyInstaller build job added; first artifact build is pending. Portable release, installer, WebView2 bootstrap and signed Windows artifacts are not validated.
+- [ ] Phase 9 — Windows PyInstaller folder build and Inno Setup installer compile successfully in CI; runtime startup, WebView2 bootstrap, clean-machine installation and signed release are not yet validated.
 - [ ] Phase 10 — input validation and regression tests; security, privacy, dependency, licence and performance audits remain.
 - [ ] Phase 11 — release polish and complete community documentation remain.
 
