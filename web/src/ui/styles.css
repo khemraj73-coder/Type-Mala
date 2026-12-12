@@ -14,3 +14,7 @@
 .settings-grid label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .game-target{background:#111c2b;border-radius:12px;padding:18px;margin:12px 0;font-size:22px;line-height:1.8}
 .muted{color:#aab8ca;font-size:12px}
+#keyboard-visual{display:grid;gap:6px;margin-top:12px;overflow-x:auto}
+.keyboard-row{display:flex;gap:5px;min-width:max-content}
+.keyboard-key{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:42px;padding:5px 7px;background:#111c2b;border:1px solid #51647e;border-radius:7px;font-size:13px;white-space:nowrap}
+.high-contrast .keyboard-key{background:#000;color:#fff;border:2px solid #fff}
