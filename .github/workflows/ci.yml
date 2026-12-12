@@ -14,3 +14,23 @@ jobs:
       - run: npm test
       - run: python -m pytest
       - run: python -m ruff check .
+
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - run: python -m pip install -e ".[dev]"
+      - run: node --check web/src/ui/app.js
+      - run: npm test
+      - run: python -m pytest
+      - run: python -m ruff check .
+      - run: python -m PyInstaller --noconfirm --clean --windowed --name Type-Mala --add-data "web;web" launcher.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Type-Mala-Windows-x64
+          path: dist/Type-Mala/
+          if-no-files-found: error
