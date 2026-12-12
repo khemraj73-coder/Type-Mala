@@ -48,8 +48,8 @@ $("mode").addEventListener("change",()=>{lockedLength=$("typing").value.length;p
 $("typing").addEventListener("keydown",event=>{
  if($("mode").value==="noBackspace"&&event.key==="Backspace")event.preventDefault();
 });
-$("typing").addEventListener("input",()=>{
- if(finished)return;
+$("typing").addEventListener("input",event=>{
+ if(event.isComposing||finished)return;
  let current=$("typing").value;
  if($("mode").value==="noBackspace"&&!current.startsWith(previousTyped)){
   $("typing").value=previousTyped;current=previousTyped;
@@ -68,6 +68,7 @@ $("typing").addEventListener("input",()=>{
  errors=countErrors(lesson().text,current);
  render();
 });
+$("typing").addEventListener("compositionend",()=>$("typing").dispatchEvent(new Event("input",{bubbles:true})));
 $("reset").addEventListener("click",load);
 $("finish").addEventListener("click",async()=>{
  if(!started){$("hint").textContent="पहिले टाइप गर्नुहोस्।";return;}
@@ -81,7 +82,7 @@ $("finish").addEventListener("click",async()=>{
 $("export").addEventListener("click",async()=>{
  if(!api())return;
  const rows=await api().export_sessions(),header=["id","created_at","lesson_id","language","typed","wpm","accuracy","errors"];
- const quote=v=>'"'+String(v??"").replaceAll('"','""')+'"';
+ const quote=v=>{let value=String(v??"");if(/^[=+\-@\t\r]/.test(value))value="'"+value;return '"'+value.replaceAll('"','""')+'"';};
  const csv=[header.join(","),...rows.map(row=>header.map(k=>quote(row[k])).join(","))].join("\r\n");
  const url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));
  const a=document.createElement("a");a.href=url;a.download="type-mala-progress.csv";a.click();URL.revokeObjectURL(url);
