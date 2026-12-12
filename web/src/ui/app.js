@@ -54,7 +54,7 @@ function api(){return window.pywebview?.api;}
 async function refreshHistory(){
  if(!api())return;
  try{
-  const rows=await api().list_sessions(100,preferences.profile),summary=summarizeSessions(rows),dashboard=buildDashboard(rows),plan=analyzePerformance(rows);
+  const rows=await api().list_sessions(100,preferences.profile),summary=summarizeSessions(rows),dashboard=buildDashboard(rows),plan=analyzePerformance(rows.filter(row=>row.language===$("language").value));
   adaptiveLevel=plan.recommendedLevel;
   $("average-wpm").textContent=dashboard.averageWpm.toFixed(1);
   $("average-accuracy").textContent=dashboard.averageAccuracy.toFixed(1)+"%";
@@ -222,8 +222,8 @@ $("game-start").addEventListener("click",()=>{
  const source=packs[$("language").value].map(x=>x.text);
  $("game-target").textContent=source[Math.floor(Math.random()*source.length)];
  $("game-input").value="";$("game-input").disabled=false;$("game-input").focus();
- gameCorrect=0;gameIncorrect=0;gameStartedAt=performance.now();$("game-time").textContent="60";
- let remaining=60;
+ gameCorrect=0;gameIncorrect=0;gameStartedAt=performance.now();$("game-time").textContent=$("game-mode").value==="accuracy"?"30":"60";
+ let remaining=$("game-mode").value==="accuracy"?30:60;
  gameTimer=setInterval(()=>{remaining--;$("game-time").textContent=String(remaining);if(remaining<=0)finishGame();},1000);
  $("game-result").textContent="टाइप गर्न सुरु गर्नुहोस्!";
 });
@@ -231,6 +231,7 @@ $("game-input").addEventListener("input",()=>{
  const target=tokenizeAksharas($("game-target").textContent),typed=tokenizeAksharas($("game-input").value);
  gameCorrect=0;gameIncorrect=0;
  typed.forEach((unit,index)=>{if(unit===target[index])gameCorrect++;else gameIncorrect++;});
+ if($("game-mode").value==="accuracy"&&gameIncorrect>0)finishGame();
 });
 $("game-stop").addEventListener("click",finishGame);
 $("use-adaptive-level").addEventListener("click",()=>{$("level").value=String(adaptiveLevel);populateLessons();resetPractice();$("hint").textContent="तपाईंको अभ्यासअनुसार सिफारिस गरिएको तह "+adaptiveLevel+" चयन गरियो।";});
