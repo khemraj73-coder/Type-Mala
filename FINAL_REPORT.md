@@ -1,65 +1,46 @@
 # Type-Mala delivery report — 2026-12-13
 
-## Summary
-A repository foundation and partial working-slice source have been committed. This is NOT the requested completed product and must not be treated as a release.
+## Delivery status
+The repository has moved beyond the initial skeleton, but it is still a development prototype. It is **not** a finished, validated or distributable Windows product. No phase is fully signed off.
 
-## What is present
-- Repository maintainer instructions and initial branding metadata.
-- Initial JavaScript akshara tokenizer, starter physical-key maps, simple metrics function.
-- Minimal browser typing interface with preview/unverified badge.
-- Python pywebview host and SQLite session-storage bridge.
-- Starter English/Nepali content and layout JSON.
-- Initial Node and Python tests; basic GitHub Actions workflow.
-- Bilingual README and foundational privacy, legal, roadmap and review documentation.
+Repository: https://github.com/khemraj73-coder/Type-Mala
 
-## Phases
-Phase 1 is partial and its gate is NOT passed. Phases 2–11 are not complete. There are no phase completion tags. The GitHub connector can commit source files but cannot execute a Windows GUI, Python environment, Node tests, PyInstaller, Inno Setup, or measure keydown-to-paint latency. No test is represented as passed.
+## Implemented in the repository
+- Bilingual English/Nepali practice screen with lesson selection.
+- Draft curriculum containing 40 English and 40 Nepali short lessons. Every lesson is explicitly marked unverified.
+- Unicode grapheme tokenizer based on Intl.Segmenter, with a fallback for runtimes without it.
+- Basic correct/wrong/pending unit feedback and practice modes (the semantics of all modes still need full acceptance testing).
+- Gross/net WPM, CPM, accuracy, errors and completion metrics.
+- SQLite session storage with basic input validation, history listing and deletion.
+- Basic history summary panel, CSV export and confirmed delete-history action.
+- Starter keyboard mapping data, Python pywebview host, bilingual README, privacy/legal and contributor documentation.
+- Node and Python regression tests plus a GitHub Actions workflow.
 
-## Tests
-Not run in this environment. Run locally:
-- `npm test`
-- `python -m pip install -e ".[dev]"`
-- `python -m pytest`
-- `python -m ruff check .`
+## Verification actually performed
+- A local Node smoke suite on copied core modules and test fixtures passed: 9 tests.
+- A local Python SQLite storage suite on a copied storage module passed: 4 tests.
+- GitHub Actions run #28 on an earlier commit failed: 10 tests passed and 2 assertions failed. Those assertions were corrected in later commits to reflect actual grapheme segmentation and insertion-error counting. A new GitHub Actions run for the corrected latest commits was not visible at report time.
+- No claim is made that the complete repository test suite has passed.
+- No Windows GUI launch, WebView2 verification, PyInstaller build, installer build, or performance benchmark has been performed.
 
-## Stack and feasibility evidence
-Target architecture: Python 3.12+ / pywebview / vanilla JS ES modules / SQLite. No Python 3.15 dependency installation or Windows 10 WebView2 test was performed. Devanagari shaping, physical-key independence from OS language, and <16 ms latency remain unmeasured. The current JS tokenizer is an initial approximation, not an exhaustive Unicode grapheme/akshara implementation.
+## Remaining release blockers
+- Full Nepali physical layouts, shift/AltGr layers, keyboard diagrams and independently verified layout test vectors.
+- Native Nepali editorial review of all 40 lessons; content remains unverified and must not be presented as reviewed.
+- Full curriculum progression, adaptive practice, spaced repetition and robust semantics for each practice mode.
+- Games, custom text, profiles, classroom/kiosk functions and certificates.
+- Backup/restore, fuller dashboard and import/export safeguards.
+- Accessibility audit, keyboard-only navigation, screen-reader checks, complete localization, themes and sound options.
+- Windows 10/11 clean-machine startup, WebView2 runtime handling, portable build, installer and signed release artifact.
+- Dependency, licence, privacy, security and performance audits.
+- CI must pass on the latest commit before a phase can be accepted.
 
-## Partial / not done
-- Complete Phase 1 spike and verified runnable Windows application.
-- Nepali Traditional, complete Romanized, Preeti-compatible Unicode, Dvorak, Colemak, Shift/AltGr layers and full key handling.
-- Complete 40+40 curriculum; only a single starter lesson per language is planned/present.
-- Full metrics, adaptive spaced repetition, all practice modes and games.
-- Dashboard, profiles, classroom/kiosk, PDF/CSV reports, certificates.
-- Themes, locale completeness, sounds, fonts, accessibility and onboarding.
-- Installer/runtime detection, portable build, release workflow and actual Windows packaging.
-- Comprehensive CI licence/content validation, import/export/backup/restore and visible delete-all-data control.
-- No screenshots or smoke test were generated.
-
-## Known issues
-- The tokenizer does not cover every Devanagari orthographic/Unicode edge case.
-- Current UI is a very small prototype and its preview warning is global, not a complete per-item content browser.
-- The physical layout map covers only basic alphabet keys and Space.
-- The no-backspace/stop/blind modes are rudimentary and need redesign and tests.
-- PyInstaller's GPL-2.0-or-later licence with bootloader exception needs review against the requested dependency policy.
-- Build and installer scripts are preliminary and not validated.
-
-## Human review checklist
-- [ ] Native Nepali speaker reviews every lesson.
-- [ ] Verify each layout against two independent sources and record test vectors.
-- [ ] Confirm Type-Mala name/trademark suitability and PyPI availability.
-- [ ] Confirm CC0 1.0 content licence.
-- [ ] Review school/classroom student-data responsibilities.
-- [ ] Review dependency and installer licences.
-- [ ] Arrange code signing if distributing binaries.
-
-## Commands
-- Install: `install.bat`
-- Run: `run.bat`
-- JS tests: `npm test`
+## Local commands
+- JavaScript tests: `npm test`
+- Install Python dependencies: `python -m pip install -e ".[dev]"`
 - Python tests: `python -m pytest`
 - Lint: `python -m ruff check .`
-- Build: `build.bat` (requires successful local dependency installation and Windows validation)
+- Run: `run.bat`
+- Build: `build.bat` (preliminary; not yet validated on Windows)
 
-## Content channels
-Preview is the intended development default. Nepali starter content and the Romanized layout are unverified. Release filtering and the requested `tools/verify_content` review utility are not implemented yet. Do not distribute a release build until those safeguards exist and all content has been reviewed.
+## Human review required
+A native Nepali reviewer must review spelling, punctuation, progression and all lesson content. A keyboard specialist/user must verify every physical-key mapping on supported Windows keyboard layouts. The Type-Mala name/trademark, PyPI availability, classroom data responsibilities, content licence and dependency notices also need review before public distribution.
