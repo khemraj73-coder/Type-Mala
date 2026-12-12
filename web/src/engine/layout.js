@@ -4,41 +4,53 @@
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const en = Object.fromEntries(letters.split("").map((c) => ["Key" + c, c.toLowerCase()]));
 Object.assign(en, {
-  Space: " ", Comma: ",", Period: ".", Slash: "/", Semicolon: ";",
-  Quote: "'", Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]",
-  Backslash: "\\", Backquote: "`"
+  Digit0:"0",Digit1:"1",Digit2:"2",Digit3:"3",Digit4:"4",Digit5:"5",Digit6:"6",Digit7:"7",Digit8:"8",Digit9:"9",
+  Space:" ",Comma:",",Period:".",Slash:"/",Semicolon:";",Quote:"'",Minus:"-",Equal:"=",
+  BracketLeft:"[",BracketRight:"]",Backslash:"\\",Backquote:"`"
 });
-const shifted = {
-  Digit1: "!", Digit2: "@", Digit3: "#", Digit4: "$", Digit5: "%",
-  Digit6: "^", Digit7: "&", Digit8: "*", Digit9: "(", Digit0: ")",
-  Minus: "_", Equal: "+", BracketLeft: "{", BracketRight: "}",
-  Backslash: "|", Semicolon: ":", Quote: '"', Comma: "<", Period: ">", Slash: "?"
+const enShift = {
+  Digit1:"!",Digit2:"@",Digit3:"#",Digit4:"$",Digit5:"%",Digit6:"^",Digit7:"&",Digit8:"*",Digit9:"(",Digit0:")",
+  Minus:"_",Equal:"+",BracketLeft:"{",BracketRight:"}",Backslash:"|",Semicolon:":",Quote:'"',
+  Comma:"<",Period:">",Slash:"?"
 };
-const phonetic = Object.fromEntries(letters.split("").map((c) => ["Key" + c, c.toLowerCase()]));
-Object.assign(phonetic, {
-  Space: " ", Comma: ",", Period: ".", Slash: "/", Semicolon: ";",
-  Quote: "'", Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]",
-  Backslash: "\\", Backquote: "`"
-});
+
+// Nepali Unicode Romanized QWERTY reference layout.
+// Base and Shift layers follow the published Language Technology Kendra chart.
+// Verify with the Windows input method before treating this mapping as certified.
+const ne = {
+  Backquote:"ऽ",Digit1:"१",Digit2:"२",Digit3:"३",Digit4:"४",Digit5:"५",Digit6:"६",Digit7:"७",Digit8:"८",Digit9:"९",Digit0:"०",
+  Minus:"-",Equal:"=",KeyQ:"ट",KeyW:"ौ",KeyE:"े",KeyR:"र",KeyT:"त",KeyY:"य",KeyU:"ु",KeyI:"ि",KeyO:"ो",KeyP:"प",
+  BracketLeft:"इ",BracketRight:"ए",Backslash:"ॐ",
+  KeyA:"ा",KeyS:"स",KeyD:"द",KeyF:"उ",KeyG:"ग",KeyH:"ह",KeyJ:"ज",KeyK:"क",KeyL:"ल",Semicolon:";",Quote:"'",
+  KeyZ:"ष",KeyX:"ड",KeyC:"च",KeyV:"व",KeyB:"ब",KeyN:"न",KeyM:"म",Comma:"ङ",Period:"।",Slash:"्",Space:" "
+};
+const neShift = {
+  Backquote:"ञ",Digit1:"!",Digit2:"@",Digit3:"#",Digit4:"$",Digit5:"%",Digit6:"^",Digit7:"&",Digit8:"*",Digit9:"(",Digit0:")",
+  Minus:"_",Equal:"+",KeyQ:"ठ",KeyW:"औ",KeyE:"ै",KeyR:"ऋ",KeyT:"थ",KeyY:"ञ",KeyU:"ू",KeyI:"ी",KeyO:"ओ",KeyP:"फ",
+  BracketLeft:"ई",BracketRight:"ऐ",Backslash:"ः",
+  KeyA:"आ",KeyS:"श",KeyD:"ध",KeyF:"ऊ",KeyG:"घ",KeyH:"अ",KeyJ:"झ",KeyK:"ख",KeyL:"॥",Semicolon:":",Quote:'"',
+  KeyZ:"ऋ",KeyX:"ढ",KeyC:"छ",KeyV:"ँ",KeyB:"भ",KeyN:"ण",KeyM:"ं",Comma:"<",Period:">",Slash:"?",Space:" "
+};
 
 export const layouts = {
-  "en-qwerty": { id: "en-qwerty", name: "English QWERTY (US)", verified: false, map: en, shifted },
-  "ne-phonetic": { id: "ne-phonetic", name: "Nepali phonetic (Roman input)", verified: false, map: phonetic, shifted }
+  "en-qwerty": { id:"en-qwerty",name:"English QWERTY (US)",verified:false,map:en,shifted:enShift },
+  "ne-romanized": { id:"ne-romanized",name:"Nepali Unicode Romanized QWERTY",verified:false,map:ne,shifted:neShift }
 };
 
-export function mapPhysicalKey(code, shift = false, layoutId = "en-qwerty") {
-  const layout = layouts[layoutId];
-  if (!layout) return null;
-  if (shift && layout.shifted?.[code]) return layout.shifted[code];
-  const value = layout.map[code];
-  if (!value) return null;
-  return shift && /^[a-z]$/.test(value) ? value.toUpperCase() : value;
+export function mapPhysicalKey(code,shift=false,layoutId="en-qwerty"){
+  const layout=layouts[layoutId];
+  if(!layout)return null;
+  if(shift&&layout.shifted?.[code]!==undefined)return layout.shifted[code];
+  const value=layout.map[code];
+  if(value===undefined)return null;
+  return shift&&/^[a-z]$/.test(value)?value.toUpperCase():value;
 }
 
-export function layoutCoverage(layoutId) {
-  const layout = layouts[layoutId];
-  if (!layout) return { supported: 0, missing: 0, complete: false };
-  const required = [...letters.split("").map((c) => "Key" + c), "Space", "Comma", "Period", "Slash", "Semicolon", "Quote", "Minus", "Equal", "BracketLeft", "BracketRight", "Backslash", "Backquote"];
-  const supported = required.filter((key) => Object.hasOwn(layout.map, key)).length;
-  return { supported, missing: required.length - supported, complete: supported === required.length };
+export function layoutCoverage(layoutId){
+  const layout=layouts[layoutId];
+  if(!layout)return{supported:0,missing:0,complete:false};
+  const required=["Backquote",...Array.from({length:10},(_,i)=>"Digit"+i),...letters.split("").map(c=>"Key"+c),
+    "Space","Comma","Period","Slash","Semicolon","Quote","Minus","Equal","BracketLeft","BracketRight","Backslash"];
+  const supported=required.filter(key=>Object.hasOwn(layout.map,key)&&Object.hasOwn(layout.shifted,key)).length;
+  return{supported,missing:required.length-supported,complete:supported===required.length};
 }
