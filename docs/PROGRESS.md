@@ -1,17 +1,37 @@
 # Project progress
 Last updated: 2026-12-13
 
-- [ ] Phase 1 — foundation authored in part; Windows runtime, Python 3.15, shaping, latency, and full tests not yet executed.
-- [ ] Phase 2 — full keyboard layouts and keyboard guide.
-- [ ] Phase 3 — metrics modes and durable results.
-- [ ] Phase 4 — 40 lessons per language and adaptive drills.
-- [ ] Phase 5 — dashboard, export, backup.
-- [ ] Phase 6 — games and custom practice.
-- [ ] Phase 7 — profiles, classroom, kiosk, certificates.
-- [ ] Phase 8 — themes, i18n, accessibility.
-- [ ] Phase 9 — Windows packaging.
-- [ ] Phase 10 — hardening and audits.
-- [ ] Phase 11 — community and release polish.
+## Current status
+This repository contains a development prototype, not a release-ready Windows application. Phase gates remain open until their acceptance criteria are met on supported Windows hardware.
 
-## Log
-2026-12-13: Repository created with maintainer protocol, metadata, initial tokenizer/layout/metrics modules, and bilingual README. Tests and runtime remain unexecuted; no phase is claimed complete. Next: add the runnable UI and Python host, then validate locally.
+- [ ] Phase 1 — partial source foundation; Windows 10/11 runtime, Python 3.15, WebView2, shaping and latency gates remain unverified.
+- [ ] Phase 2 — English QWERTY starter and incomplete Nepali Romanized map only; full physical layouts and independent verification remain.
+- [x] Phase 3 — basic WPM/CPM/accuracy/error calculations, SQLite session persistence, history list and CSV export implemented; full mode semantics and edge-case validation remain.
+- [ ] Phase 4 — 40 English + 40 Nepali draft lessons are wired to the selector; all 80 remain unverified pending native-language review and curriculum progression validation.
+- [ ] Phase 5 — basic session summary/history/CSV export implemented; backup/restore, richer dashboard and data lifecycle UX remain.
+- [ ] Phase 6 — games and adaptive/custom practice not implemented.
+- [ ] Phase 7 — multi-profile, classroom, kiosk and certificates not implemented.
+- [ ] Phase 8 — basic responsive dark UI; full themes, locale coverage, accessibility and sound controls remain.
+- [ ] Phase 9 — preliminary scripts only; portable build, installer, WebView2 bootstrap and signed Windows artifacts not validated.
+- [ ] Phase 10 — input validation and regression tests added; security, privacy, dependency, licence and performance audits remain.
+- [ ] Phase 11 — community/release polish and complete documentation remain.
+
+## Verification evidence
+- Local Node smoke suite: 9 tests passed on copied engine/progress/curriculum test fixtures.
+- Local Python SQLite storage suite: 4 tests passed on a copied storage module.
+- GitHub Actions run #28 failed on an earlier commit: 10 passed, 2 failed in the JS suite. The two assertions were corrected to match Unicode grapheme behavior; GitHub did not report a new workflow run for the later commits at the time of this update.
+- No Windows GUI launch, PyInstaller build, installer build, screen-reader check, or latency measurement has been completed.
+
+## Recent implementation
+- Unicode grapheme-aware tokenizer using Intl.Segmenter with a fallback.
+- WPM, net WPM, CPM, accuracy, error count and completion metrics.
+- Validated SQLite session writes, session listing, CSV export bridge and delete-all method.
+- Basic practice history panel, export and delete-history confirmation.
+- 40 English and 40 Nepali draft lessons (all marked unverified).
+- Added JS regression coverage for tokenizer, metrics, progress and curriculum; Python storage tests cover persistence and invalid input.
+
+## Next acceptance gates
+1. Re-run the complete repository test suite on the latest commit and resolve every failure.
+2. Validate actual app startup and keyboard input on clean Windows 10/11 machines with WebView2.
+3. Have a Nepali language reviewer approve all Nepali lesson text and verify physical keyboard mappings.
+4. Complete backup/restore, remaining practice modes, accessibility and packaging before any release claim.
