@@ -10,7 +10,7 @@ import {loadPreferences,savePreferences,playFeedbackTone} from "../engine/prefer
 import {layouts,layoutCoverage} from "../engine/layout.js";
 const $=id=>document.getElementById(id);
 const packs=lessons;
-let preferences=loadPreferences(window.localStorage),gameTimer=null,gameCorrect=0,gameIncorrect=0,gameStartedAt=0;
+let preferences=loadPreferences(window.localStorage),gameTimer=null,gameCorrect=0,gameIncorrect=0,gameStartedAt=0,adaptiveLevel=1;
 let started=null,errors=0,lockedLength=0,finished=false,previousTyped="",visibleLessons=[];
 let customLesson=null;
 const lesson=()=>customLesson||visibleLessons[Number($("lesson").value)||0];
@@ -54,6 +54,7 @@ async function refreshHistory(){
  if(!api())return;
  try{
   const rows=await api().list_sessions(100,preferences.profile),summary=summarizeSessions(rows),dashboard=buildDashboard(rows),plan=analyzePerformance(rows);
+  adaptiveLevel=plan.recommendedLevel;
   $("average-wpm").textContent=dashboard.averageWpm.toFixed(1);
   $("average-accuracy").textContent=dashboard.averageAccuracy.toFixed(1)+"%";
   $("plan-message").textContent=plan.message+" अर्को सिफारिस गरिएको तह: "+plan.recommendedLevel;
@@ -184,12 +185,19 @@ function updateLayoutInfo(){
  $("layout-status").textContent=coverage.supported+" / "+(coverage.supported+coverage.missing)+" keys mapped · "+(layouts[id].verified?"Verified":"Experimental — review required");
 }
 $("keyboard-layout").addEventListener("change",updateLayoutInfo);
-function finishGame(){
+async function finishGame(){
+ if($("game-input").disabled)return;
  if(gameTimer){clearInterval(gameTimer);gameTimer=null;}
  $("game-input").disabled=true;
  const elapsed=Math.max(1,Math.round((performance.now()-gameStartedAt)/1000));
  const result=scoreSprint({correct:gameCorrect,incorrect:gameIncorrect,elapsedSeconds:elapsed});
  $("game-result").textContent="Score "+result.score+" · "+result.wpm+" WPM · "+result.accuracy+"% accuracy";
+ if(api()&&gameCorrect+gameIncorrect>0){
+  try{
+   await api().save_session({lesson_id:"typing-sprint",language:$("language").value,typed:$("game-input").value,wpm:result.wpm,accuracy:result.accuracy,errors:gameIncorrect,profile:preferences.profile});
+   await refreshHistory();
+  }catch{$("game-result").textContent+=" · नतिजा सुरक्षित भएन";}
+ }
 }
 $("game-start").addEventListener("click",()=>{
  if(gameTimer)clearInterval(gameTimer);
@@ -207,6 +215,7 @@ $("game-input").addEventListener("input",()=>{
  typed.forEach((unit,index)=>{if(unit===target[index])gameCorrect++;else gameIncorrect++;});
 });
 $("game-stop").addEventListener("click",finishGame);
+$("use-adaptive-level").addEventListener("click",()=>{$("level").value=String(adaptiveLevel);populateLessons();resetPractice();$("hint").textContent="तपाईंको अभ्यासअनुसार सिफारिस गरिएको तह "+adaptiveLevel+" चयन गरियो।";});
 load();applyPreferences();updateLayoutInfo();
 if(api()) refreshHistory();
 window.addEventListener("pywebviewready",refreshHistory);
