@@ -11,11 +11,11 @@ Status: **Pending independent native-language review**. Project-authored draft t
 - Do not set `verified: true` until the reviewer signs off.
 
 ## Keyboard layout status
-The app includes a complete US ANSI printable-key coverage map and a Roman-input starter for Nepali practice. This is **not** a verified official Nepali Unicode keyboard layout. A complete, authoritative Nepali layout must be selected, mapped including Shift/AltGr layers, and independently tested against Windows input behavior.
+The app now includes base and Shift key maps for the published Nepali Unicode Romanized and Traditional QWERTY charts. Both remain marked unverified because the mappings have not been checked against the installed Windows input method on physical hardware. AltGr behavior and edge cases still require independent verification.
 
 ## Review checklist
-- [ ] Select authoritative Nepali layout and cite its specification.
-- [ ] Verify all base, Shift and AltGr mappings.
+- [x] Select Language Technology Kendra published Romanized and Traditional QWERTY charts as the draft references.
+- [ ] Independently verify all base, Shift and AltGr mappings on Windows.
 - [ ] Verify vowel signs and conjunct formation in a real Windows text control.
 - [ ] Review all 40 Nepali lesson passages.
 - [ ] Review all Nepali interface strings.
@@ -23,5 +23,5 @@ The app includes a complete US ANSI printable-key coverage map and a Roman-input
 
 ## Reference material used for the draft key map
 - Language Technology Kendra, Nepali Unicode keyboard layouts: https://ltk.org.np/keyboard_layouts.php
-- Romanized QWERTY chart: https://ltk.org.np/css/images/Romanized.png
+- Romanized QWERTY chart: https://ltk.org.np/css/images/Romanized.png\n- Traditional QWERTY chart: https://ltk.org.np/css/images/Traditional.png
 - The source distinguishes Romanized and Traditional layouts and describes Romanized input as semi-phonetic. The current key map is a transcription of the published chart for learning/reference; it is not a replacement for the Windows Nepali input method and remains unverified on physical hardware.
