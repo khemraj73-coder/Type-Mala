@@ -4,6 +4,7 @@ import {tokenizeAksharas,compareUnits,countErrors} from "../engine/akshara.js";
 import {calculateMetrics} from "../engine/metrics.js";
 import {summarizeSessions} from "../engine/progress.js";
 import {lessons} from "../content/lessons.js";
+import {createCustomLesson} from "../engine/practice.js";
 const $=id=>document.getElementById(id);
 const packs=lessons;
 let started=null,errors=0,lockedLength=0,finished=false,previousTyped="",visibleLessons=[];
@@ -61,14 +62,13 @@ async function refreshHistory(){
  }catch{$("history-list").textContent="स्थानीय अभ्यास इतिहास उपलब्ध छैन।";}
 }
 $("load-custom").addEventListener("click",()=>{
- const text=$("custom-text").value.normalize("NFC").trim();
- if(!text){$("hint").textContent="पहिले अभ्यास गर्नुपर्ने पाठ लेख्नुहोस्।";return;}
- if(Array.from(text).length>1000){$("hint").textContent="पाठ १,००० अक्षरभन्दा छोटो हुनुपर्छ।";return;}
- const item={id:"custom-"+Date.now(),title:$("language").value==="ne"?"आफ्नै पाठ":"Custom passage",text,language:$("language").value,level:Number($("level").value)||1,verified:false};
- visibleLessons.push(item);
- const option=document.createElement("option");option.value=String(visibleLessons.length-1);option.textContent=item.title+" · Custom";$("lesson").append(option);
- $("lesson").value=option.value;customLesson=item;resetPractice();customLesson=item;
- $("hint").textContent="आफ्नो पाठ अभ्यासका लागि तयार भयो।";
+ try{
+  const item=createCustomLesson({text:$("custom-text").value,language:$("language").value,level:Number($("level").value)||1});
+  visibleLessons.push(item);
+  const option=document.createElement("option");option.value=String(visibleLessons.length-1);option.textContent=item.title+" · Custom";$("lesson").append(option);
+  $("lesson").value=option.value;customLesson=item;resetPractice();customLesson=item;
+  $("hint").textContent="आफ्नो पाठ अभ्यासका लागि तयार भयो।";
+ }catch(error){$("hint").textContent=error.message;}
 });
 $("language").addEventListener("change",load);
 $("level").addEventListener("change",()=>{populateLessons();resetPractice();});
