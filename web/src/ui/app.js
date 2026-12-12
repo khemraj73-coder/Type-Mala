@@ -10,7 +10,8 @@ import {loadPreferences,savePreferences,playFeedbackTone} from "../engine/prefer
 import {layouts,layoutCoverage} from "../engine/layout.js";
 const $=id=>document.getElementById(id);
 const packs=lessons;
-let preferences=loadPreferences(window.localStorage),gameTimer=null,gameCorrect=0,gameIncorrect=0,gameStartedAt=0,adaptiveLevel=1;
+const preferenceStorage=(()=>{try{return window.localStorage;}catch{return null;}})();
+let preferences=loadPreferences(preferenceStorage),gameTimer=null,gameCorrect=0,gameIncorrect=0,gameStartedAt=0,adaptiveLevel=1;
 let started=null,errors=0,lockedLength=0,finished=false,previousTyped="",visibleLessons=[];
 let customLesson=null;
 const lesson=()=>customLesson||visibleLessons[Number($("lesson").value)||0];
@@ -163,7 +164,7 @@ function applyPreferences(){
  $("sound-enabled").checked=preferences.soundEnabled;
  $("active-profile").value=preferences.profile;
 }
-function updatePreferences(patch){preferences=savePreferences(localStorage,{...preferences,...patch});applyPreferences();}
+function updatePreferences(patch){preferences=savePreferences(preferenceStorage,{...preferences,...patch});applyPreferences();}
 $("font-scale").addEventListener("change",e=>updatePreferences({fontScale:Number(e.target.value)}));
 $("high-contrast").addEventListener("change",e=>updatePreferences({highContrast:e.target.checked}));
 $("reduced-motion").addEventListener("change",e=>updatePreferences({reducedMotion:e.target.checked}));
@@ -171,9 +172,9 @@ $("sound-enabled").addEventListener("change",e=>updatePreferences({soundEnabled:
 $("active-profile").addEventListener("change",e=>updatePreferences({profile:e.target.value}));
 $("save-profile").addEventListener("click",()=>{
  const name=$("new-profile").value.trim().slice(0,40);if(!name)return;
- const profiles=JSON.parse(localStorage.getItem("type-mala-profiles")||'["default"]');
+ const profiles=JSON.parse(preferenceStorage?.getItem("type-mala-profiles")||'["default"]');
  if(!profiles.includes(name))profiles.push(name);
- localStorage.setItem("type-mala-profiles",JSON.stringify(profiles));
+ preferenceStorage?.setItem("type-mala-profiles",JSON.stringify(profiles));
  if(![...$("active-profile").options].some(o=>o.value===name)){const o=document.createElement("option");o.value=name;o.textContent=name;$("active-profile").append(o);}
  $("active-profile").value=name;$("new-profile").value="";updatePreferences({profile:name});
 });
