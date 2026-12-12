@@ -5,8 +5,12 @@ import {calculateMetrics} from "../engine/metrics.js";
 import {summarizeSessions} from "../engine/progress.js";
 import {lessons} from "../content/lessons.js";
 import {createCustomLesson} from "../engine/practice.js";
+import {analyzePerformance,scoreSprint,buildDashboard} from "../engine/adaptive.js";
+import {loadPreferences,savePreferences,playFeedbackTone} from "../engine/preferences.js";
+import {layouts,layoutCoverage} from "../engine/layout.js";
 const $=id=>document.getElementById(id);
 const packs=lessons;
+let preferences=loadPreferences(window.localStorage),gameTimer=null,gameCorrect=0,gameIncorrect=0,gameStartedAt=0;
 let started=null,errors=0,lockedLength=0,finished=false,previousTyped="",visibleLessons=[];
 let customLesson=null;
 const lesson=()=>customLesson||visibleLessons[Number($("lesson").value)||0];
@@ -49,7 +53,10 @@ function api(){return window.pywebview?.api;}
 async function refreshHistory(){
  if(!api())return;
  try{
-  const rows=await api().list_sessions(100),summary=summarizeSessions(rows);
+  const rows=await api().list_sessions(100),summary=summarizeSessions(rows),dashboard=buildDashboard(rows),plan=analyzePerformance(rows);
+  $("average-wpm").textContent=dashboard.averageWpm.toFixed(1);
+  $("average-accuracy").textContent=dashboard.averageAccuracy.toFixed(1)+"%";
+  $("plan-message").textContent=plan.message+" अर्को सिफारिस गरिएको तह: "+plan.recommendedLevel;
   $("total").textContent=summary.total;$("best").textContent=summary.bestWpm.toFixed(1);
   $("history-list").replaceChildren();
   if(!rows.length){$("history-list").textContent="अहिलेसम्म अभ्यास सुरक्षित गरिएको छैन।";return;}
@@ -144,6 +151,62 @@ $("clear-history").addEventListener("click",async()=>{
  if(!api()||!confirm("सबै अभ्यास इतिहास स्थायी रूपमा मेटाउने?"))return;
  await api().delete_all_data();$("saved").textContent="अभ्यास इतिहास मेटाइयो।";await refreshHistory();
 });
-load();
+
+function applyPreferences(){
+ document.documentElement.style.setProperty("--font-scale",String(preferences.fontScale));
+ document.body.classList.toggle("high-contrast",preferences.highContrast);
+ document.body.classList.toggle("reduced-motion",preferences.reducedMotion);
+ $("font-scale").value=String(preferences.fontScale);
+ $("high-contrast").checked=preferences.highContrast;
+ $("reduced-motion").checked=preferences.reducedMotion;
+ $("sound-enabled").checked=preferences.soundEnabled;
+ $("active-profile").value=preferences.profile;
+}
+function updatePreferences(patch){preferences=savePreferences(localStorage,{...preferences,...patch});applyPreferences();}
+$("font-scale").addEventListener("change",e=>updatePreferences({fontScale:Number(e.target.value)}));
+$("high-contrast").addEventListener("change",e=>updatePreferences({highContrast:e.target.checked}));
+$("reduced-motion").addEventListener("change",e=>updatePreferences({reducedMotion:e.target.checked}));
+$("sound-enabled").addEventListener("change",e=>updatePreferences({soundEnabled:e.target.checked}));
+$("active-profile").addEventListener("change",e=>updatePreferences({profile:e.target.value}));
+$("save-profile").addEventListener("click",()=>{
+ const name=$("new-profile").value.trim().slice(0,40);if(!name)return;
+ const profiles=JSON.parse(localStorage.getItem("type-mala-profiles")||'["default"]');
+ if(!profiles.includes(name))profiles.push(name);
+ localStorage.setItem("type-mala-profiles",JSON.stringify(profiles));
+ if(![...$("active-profile").options].some(o=>o.value===name)){const o=document.createElement("option");o.value=name;o.textContent=name;$("active-profile").append(o);}
+ $("active-profile").value=name;$("new-profile").value="";updatePreferences({profile:name});
+});
+try{for(const name of JSON.parse(localStorage.getItem("type-mala-profiles")||'["default"]')){
+ if(![...$("active-profile").options].some(o=>o.value===name)){const o=document.createElement("option");o.value=name;o.textContent=name;$("active-profile").append(o);}
+}}catch{}
+function updateLayoutInfo(){
+ const id=$("keyboard-layout").value,coverage=layoutCoverage(id);
+ $("layout-status").textContent=coverage.supported+" / "+(coverage.supported+coverage.missing)+" keys mapped · "+(layouts[id].verified?"Verified":"Experimental — review required");
+}
+$("keyboard-layout").addEventListener("change",updateLayoutInfo);
+function finishGame(){
+ if(gameTimer){clearInterval(gameTimer);gameTimer=null;}
+ $("game-input").disabled=true;
+ const elapsed=Math.max(1,Math.round((performance.now()-gameStartedAt)/1000));
+ const result=scoreSprint({correct:gameCorrect,incorrect:gameIncorrect,elapsedSeconds:elapsed});
+ $("game-result").textContent="Score "+result.score+" · "+result.wpm+" WPM · "+result.accuracy+"% accuracy";
+}
+$("game-start").addEventListener("click",()=>{
+ if(gameTimer)clearInterval(gameTimer);
+ const source=packs[$("language").value].map(x=>x.text);
+ $("game-target").textContent=source[Math.floor(Math.random()*source.length)];
+ $("game-input").value="";$("game-input").disabled=false;$("game-input").focus();
+ gameCorrect=0;gameIncorrect=0;gameStartedAt=performance.now();$("game-time").textContent="60";
+ let remaining=60;
+ gameTimer=setInterval(()=>{remaining--;$("game-time").textContent=String(remaining);if(remaining<=0)finishGame();},1000);
+ $("game-result").textContent="टाइप गर्न सुरु गर्नुहोस्!";
+});
+$("game-input").addEventListener("input",()=>{
+ const target=tokenizeAksharas($("game-target").textContent),typed=tokenizeAksharas($("game-input").value);
+ gameCorrect=0;gameIncorrect=0;
+ typed.forEach((unit,index)=>{if(unit===target[index])gameCorrect++;else gameIncorrect++;});
+});
+$("game-stop").addEventListener("click",finishGame);
+load();applyPreferences();updateLayoutInfo();
 if(api()) refreshHistory();
 window.addEventListener("pywebviewready",refreshHistory);
