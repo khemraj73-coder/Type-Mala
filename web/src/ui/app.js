@@ -3,11 +3,9 @@
 import {tokenizeAksharas,compareUnits,countErrors} from "../engine/akshara.js";
 import {calculateMetrics} from "../engine/metrics.js";
 import {summarizeSessions} from "../engine/progress.js";
+import {lessons} from "../content/lessons.js";
 const $=id=>document.getElementById(id);
-const packs={
- en:[{id:"en-start",title:"English · First words",text:"calm hands make clear words. practice a little every day.",verified:true}],
- ne:[{id:"ne-start",title:"नेपाली · पहिलो अभ्यास",text:"मेरो घर सफा छ। म हरेक दिन नयाँ कुरा सिक्छु।",verified:false}]
-};
+const packs=lessons;
 let started=null,errors=0,lockedLength=0,finished=false;
 const lesson=()=>packs[$("language").value][Number($("lesson").value)||0];
 function render(){
@@ -82,4 +80,5 @@ $("clear-history").addEventListener("click",async()=>{
  await api().delete_all_data();$("saved").textContent="अभ्यास इतिहास मेटाइयो।";await refreshHistory();
 });
 load();
+if(api()) refreshHistory();
 window.addEventListener("pywebviewready",refreshHistory);
