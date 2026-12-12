@@ -76,3 +76,44 @@ def test_rejects_wrong_backup_version(tmp_path):
     storage = Storage(tmp_path / "version.sqlite3")
     with pytest.raises(ValueError):
         storage.restore_backup({"app": "Type-Mala", "version": 99, "sessions": []})
+
+
+def test_profiles_have_isolated_history(tmp_path):
+    storage = Storage(tmp_path / "profiles.sqlite3")
+    first = {**sample(), "profile": "Khem"}
+    second = {**sample(), "lesson_id": "lesson-2", "profile": "Jenisha"}
+    storage.save_session(first)
+    storage.save_session(second)
+    assert storage.session_count("Khem") == 1
+    assert storage.session_count("Jenisha") == 1
+    assert storage.session_count() == 0
+    assert storage.list_sessions(profile="Khem")[0]["lesson_id"] == "lesson-1"
+    assert storage.list_sessions(profile="Jenisha")[0]["lesson_id"] == "lesson-2"
+
+
+def test_delete_only_selected_profile(tmp_path):
+    storage = Storage(tmp_path / "profile-delete.sqlite3")
+    storage.save_session({**sample(), "profile": "Khem"})
+    storage.save_session({**sample(), "profile": "Jenisha"})
+    storage.delete_all("Khem")
+    assert storage.session_count("Khem") == 0
+    assert storage.session_count("Jenisha") == 1
+
+
+def test_old_database_migrates_with_default_profile(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "legacy.sqlite3"
+    with sqlite3.connect(path) as db:
+        db.execute("""CREATE TABLE sessions(
+            id INTEGER PRIMARY KEY, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            lesson_id TEXT NOT NULL, language TEXT NOT NULL, typed TEXT NOT NULL,
+            wpm REAL NOT NULL, accuracy REAL NOT NULL, errors INTEGER NOT NULL,
+            payload TEXT NOT NULL DEFAULT '{}')""")
+        db.execute(
+            "INSERT INTO sessions(lesson_id, language, typed, wpm, accuracy, errors) VALUES (?, ?, ?, ?, ?, ?)",
+            ("legacy", "ne", "नमस्ते", 12, 90, 1),
+        )
+    storage = Storage(path)
+    assert storage.session_count("default") == 1
+    assert storage.list_sessions()[0]["profile"] == "default"

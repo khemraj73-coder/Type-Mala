@@ -5,8 +5,13 @@ import {calculateMetrics} from "../engine/metrics.js";
 import {summarizeSessions} from "../engine/progress.js";
 import {lessons} from "../content/lessons.js";
 import {createCustomLesson} from "../engine/practice.js";
+import {analyzePerformance,scoreSprint,buildDashboard} from "../engine/adaptive.js";
+import {loadPreferences,savePreferences,playFeedbackTone} from "../engine/preferences.js";
+import {layouts,layoutCoverage} from "../engine/layout.js";
 const $=id=>document.getElementById(id);
 const packs=lessons;
+const preferenceStorage=(()=>{try{return window.localStorage;}catch{return null;}})();
+let preferences=loadPreferences(preferenceStorage),gameTimer=null,gameCorrect=0,gameIncorrect=0,gameStartedAt=0,adaptiveLevel=1;
 let started=null,errors=0,lockedLength=0,finished=false,previousTyped="",visibleLessons=[];
 let customLesson=null;
 const lesson=()=>customLesson||visibleLessons[Number($("lesson").value)||0];
@@ -49,7 +54,11 @@ function api(){return window.pywebview?.api;}
 async function refreshHistory(){
  if(!api())return;
  try{
-  const rows=await api().list_sessions(100),summary=summarizeSessions(rows);
+  const rows=await api().list_sessions(100,preferences.profile),summary=summarizeSessions(rows),dashboard=buildDashboard(rows),plan=analyzePerformance(rows.filter(row=>row.language===$("language").value));
+  adaptiveLevel=plan.recommendedLevel;
+  $("average-wpm").textContent=dashboard.averageWpm.toFixed(1);
+  $("average-accuracy").textContent=dashboard.averageAccuracy.toFixed(1)+"%";
+  $("plan-message").textContent=plan.message+" अर्को सिफारिस गरिएको तह: "+plan.recommendedLevel;
   $("total").textContent=summary.total;$("best").textContent=summary.bestWpm.toFixed(1);
   $("history-list").replaceChildren();
   if(!rows.length){$("history-list").textContent="अहिलेसम्म अभ्यास सुरक्षित गरिएको छैन।";return;}
@@ -104,13 +113,13 @@ $("finish").addEventListener("click",async()=>{
  if(!api()){$("hint").textContent="डेस्कटप भण्डारण सुरु भएको छैन।";return;}
  const m=calculateMetrics({typed:$("typing").value,expected:lesson().text,startedAt:started,errors});
  try{
-  await api().save_session({lesson_id:lesson().id,language:$("language").value,typed:$("typing").value,wpm:m.grossWpm,accuracy:m.accuracy,errors:m.errors});
-  finished=true;$("hint").textContent="अभ्यास सुरक्षित भयो।";$("saved").textContent="Saved sessions: "+await api().session_count();await refreshHistory();
+  await api().save_session({lesson_id:lesson().id,language:$("language").value,typed:$("typing").value,wpm:m.grossWpm,accuracy:m.accuracy,errors:m.errors,profile:preferences.profile});
+  finished=true;$("hint").textContent="अभ्यास सुरक्षित भयो।";$("saved").textContent="Saved sessions: "+await api().session_count(preferences.profile);await refreshHistory();
  }catch{$("hint").textContent="नतिजा सुरक्षित गर्न सकिएन।";}
 });
 $("export").addEventListener("click",async()=>{
  if(!api())return;
- const rows=await api().export_sessions(),header=["id","created_at","lesson_id","language","typed","wpm","accuracy","errors"];
+ const rows=await api().export_sessions(preferences.profile),header=["id","created_at","lesson_id","language","typed","wpm","accuracy","errors"];
  const quote=v=>{let value=String(v??"");if(/^[=+\-@\t\r]/.test(value))value="'"+value;return '"'+value.replaceAll('"','""')+'"';};
  const csv=[header.join(","),...rows.map(row=>header.map(k=>quote(row[k])).join(","))].join("\r\n");
  const url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));
@@ -119,7 +128,7 @@ $("export").addEventListener("click",async()=>{
 $("backup").addEventListener("click",async()=>{
  if(!api())return;
  try{
-  const backup=await api().create_backup();
+  const backup=await api().create_backup(preferences.profile);
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="type-mala-backup.json";a.click();URL.revokeObjectURL(url);
@@ -133,7 +142,7 @@ $("backup-file").addEventListener("change",async event=>{
  if(!api())return;
  try{
   const backup=JSON.parse(await file.text());
-  if(!confirm("यो backup का अभ्यासहरू हालको इतिहासमा थपिनेछन्। जारी राख्ने?"))return;
+  if(!confirm("यो backup मा भएका अभ्यासहरू तिनकै सुरक्षित प्रोफाइलमा थपिनेछन्। जारी राख्ने?"))return;
   const result=await api().restore_backup(backup);
   $("saved").textContent=result.imported+" अभ्यास पुनःस्थापना भए।";
   await refreshHistory();
@@ -141,9 +150,91 @@ $("backup-file").addEventListener("change",async event=>{
  finally{event.target.value="";}
 });
 $("clear-history").addEventListener("click",async()=>{
- if(!api()||!confirm("सबै अभ्यास इतिहास स्थायी रूपमा मेटाउने?"))return;
- await api().delete_all_data();$("saved").textContent="अभ्यास इतिहास मेटाइयो।";await refreshHistory();
+ if(!api()||!confirm("हाल चयन गरिएको प्रोफाइलको सबै अभ्यास इतिहास स्थायी रूपमा मेटाउने?"))return;
+ await api().delete_all_data(preferences.profile);$("saved").textContent="अभ्यास इतिहास मेटाइयो।";await refreshHistory();
 });
-load();
+
+function applyPreferences(){
+ document.documentElement.style.setProperty("--font-scale",String(preferences.fontScale));
+ document.body.classList.toggle("high-contrast",preferences.highContrast);
+ document.body.classList.toggle("reduced-motion",preferences.reducedMotion);
+ $("font-scale").value=String(preferences.fontScale);
+ $("high-contrast").checked=preferences.highContrast;
+ $("reduced-motion").checked=preferences.reducedMotion;
+ $("sound-enabled").checked=preferences.soundEnabled;
+ $("active-profile").value=preferences.profile;
+}
+function updatePreferences(patch){preferences=savePreferences(preferenceStorage,{...preferences,...patch});applyPreferences();}
+$("font-scale").addEventListener("change",e=>updatePreferences({fontScale:Number(e.target.value)}));
+$("high-contrast").addEventListener("change",e=>updatePreferences({highContrast:e.target.checked}));
+$("reduced-motion").addEventListener("change",e=>updatePreferences({reducedMotion:e.target.checked}));
+$("sound-enabled").addEventListener("change",e=>updatePreferences({soundEnabled:e.target.checked}));
+$("active-profile").addEventListener("change",e=>{updatePreferences({profile:e.target.value});refreshHistory();});
+$("save-profile").addEventListener("click",()=>{
+ const name=$("new-profile").value.trim().slice(0,40);if(!name)return;
+ const profiles=JSON.parse(preferenceStorage?.getItem("type-mala-profiles")||'["default"]');
+ if(!profiles.includes(name))profiles.push(name);
+ preferenceStorage?.setItem("type-mala-profiles",JSON.stringify(profiles));
+ if(![...$("active-profile").options].some(o=>o.value===name)){const o=document.createElement("option");o.value=name;o.textContent=name;$("active-profile").append(o);}
+ $("active-profile").value=name;$("new-profile").value="";updatePreferences({profile:name});refreshHistory();
+});
+try{for(const name of JSON.parse(localStorage.getItem("type-mala-profiles")||'["default"]')){
+ if(![...$("active-profile").options].some(o=>o.value===name)){const o=document.createElement("option");o.value=name;o.textContent=name;$("active-profile").append(o);}
+}}catch{}
+function updateLayoutInfo(){
+ const id=$("keyboard-layout").value,layout=layouts[id],coverage=layoutCoverage(id),shift=$("keyboard-shift").checked;
+ $("layout-status").textContent=coverage.supported+" / "+(coverage.supported+coverage.missing)+" keys mapped · "+(layout.verified?"Verified":"Reference map — physical verification required");
+ const rows=[["Backquote","Digit1","Digit2","Digit3","Digit4","Digit5","Digit6","Digit7","Digit8","Digit9","Digit0","Minus","Equal"],
+ ["KeyQ","KeyW","KeyE","KeyR","KeyT","KeyY","KeyU","KeyI","KeyO","KeyP","BracketLeft","BracketRight","Backslash"],
+ ["KeyA","KeyS","KeyD","KeyF","KeyG","KeyH","KeyJ","KeyK","KeyL","Semicolon","Quote"],
+ ["KeyZ","KeyX","KeyC","KeyV","KeyB","KeyN","KeyM","Comma","Period","Slash"]];
+ const host=$("keyboard-visual");host.replaceChildren();
+ rows.forEach(row=>{
+  const line=document.createElement("div");line.className="keyboard-row";
+  row.forEach(code=>{
+   const key=document.createElement("span");key.className="keyboard-key";
+   const output=shift?(layout.shifted[code]??layout.map[code]):layout.map[code];
+   key.textContent=(code.startsWith("Key")?code.slice(3):code.replace("Digit",""))+" · "+(output??"—");
+   key.setAttribute("aria-label",code+" outputs "+(output??"unmapped"));
+   line.append(key);
+  });
+  host.append(line);
+ });
+}
+$("keyboard-layout").addEventListener("change",updateLayoutInfo);
+$("keyboard-shift").addEventListener("change",updateLayoutInfo);
+async function finishGame(){
+ if($("game-input").disabled)return;
+ if(gameTimer){clearInterval(gameTimer);gameTimer=null;}
+ $("game-input").disabled=true;
+ const elapsed=Math.max(1,Math.round((performance.now()-gameStartedAt)/1000));
+ const result=scoreSprint({correct:gameCorrect,incorrect:gameIncorrect,elapsedSeconds:elapsed});
+ $("game-result").textContent="Score "+result.score+" · "+result.wpm+" WPM · "+result.accuracy+"% accuracy";
+ if(api()&&gameCorrect+gameIncorrect>0){
+  try{
+   await api().save_session({lesson_id:"typing-sprint",language:$("language").value,typed:$("game-input").value,wpm:result.wpm,accuracy:result.accuracy,errors:gameIncorrect,profile:preferences.profile});
+   await refreshHistory();
+  }catch{$("game-result").textContent+=" · नतिजा सुरक्षित भएन";}
+ }
+}
+$("game-start").addEventListener("click",()=>{
+ if(gameTimer)clearInterval(gameTimer);
+ const source=packs[$("language").value].map(x=>x.text);
+ $("game-target").textContent=source[Math.floor(Math.random()*source.length)];
+ $("game-input").value="";$("game-input").disabled=false;$("game-input").focus();
+ gameCorrect=0;gameIncorrect=0;gameStartedAt=performance.now();$("game-time").textContent=$("game-mode").value==="accuracy"?"30":"60";
+ let remaining=$("game-mode").value==="accuracy"?30:60;
+ gameTimer=setInterval(()=>{remaining--;$("game-time").textContent=String(remaining);if(remaining<=0)finishGame();},1000);
+ $("game-result").textContent="टाइप गर्न सुरु गर्नुहोस्!";
+});
+$("game-input").addEventListener("input",()=>{
+ const target=tokenizeAksharas($("game-target").textContent),typed=tokenizeAksharas($("game-input").value);
+ gameCorrect=0;gameIncorrect=0;
+ typed.forEach((unit,index)=>{if(unit===target[index])gameCorrect++;else gameIncorrect++;});
+ if($("game-mode").value==="accuracy"&&gameIncorrect>0)finishGame();
+});
+$("game-stop").addEventListener("click",finishGame);
+$("use-adaptive-level").addEventListener("click",()=>{$("level").value=String(adaptiveLevel);populateLessons();resetPractice();$("hint").textContent="तपाईंको अभ्यासअनुसार सिफारिस गरिएको तह "+adaptiveLevel+" चयन गरियो।";});
+load();applyPreferences();updateLayoutInfo();
 if(api()) refreshHistory();
 window.addEventListener("pywebviewready",refreshHistory);

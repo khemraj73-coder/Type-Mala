@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+env:
+  WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
+  WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
+  SIGNING_CONFIGURED: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 != '' && secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD != '' }}
+
 jobs:
   windows-installer:
     runs-on: windows-latest
@@ -33,12 +38,25 @@ jobs:
         run: |
           choco install innosetup --no-progress -y
           & "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe" installer.iss
+      - name: Sign installer when a signing certificate is configured
+        if: ${{ env.SIGNING_CONFIGURED == 'true' }}
+        shell: pwsh
+        run: |
+          $pfxPath = Join-Path $env:RUNNER_TEMP 'type-mala-signing.pfx'
+          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:WINDOWS_SIGNING_CERTIFICATE_BASE64))
+          $signtool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin' -Filter signtool.exe -Recurse | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $signtool) { throw 'SignTool.exe was not found on this runner.' }
+          & $signtool sign /f $pfxPath /p $env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 dist-installer/Type-Mala-Setup.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Installer signing failed.' }
+          & $signtool verify /pa /v dist-installer/Type-Mala-Setup.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Installer signature verification failed.' }
       - name: Publish standalone EXE to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           name: Type-Mala ${{ github.ref_name }}
           generate_release_notes: true
           make_latest: true
+          prerelease: ${{ env.SIGNING_CONFIGURED != 'true' }}
           files: dist-installer/Type-Mala-Setup.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
