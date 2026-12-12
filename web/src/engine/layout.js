@@ -35,14 +35,14 @@ const neShift = {
 
 const neTraditional = {
   Backquote:"ञ",Digit1:"१",Digit2:"२",Digit3:"३",Digit4:"४",Digit5:"५",Digit6:"६",Digit7:"७",Digit8:"८",Digit9:"९",Digit0:"०",
-  Minus:"औ",Equal:"\\u200c",KeyQ:"त्र",KeyW:"ध",KeyE:"भ",KeyR:"च",KeyT:"त",KeyY:"थ",KeyU:"ग",KeyI:"ष",KeyO:"य",KeyP:"उ",
+  Minus:"औ",Equal:"\u200c",KeyQ:"त्र",KeyW:"ध",KeyE:"भ",KeyR:"च",KeyT:"त",KeyY:"थ",KeyU:"ग",KeyI:"ष",KeyO:"य",KeyP:"उ",
   BracketLeft:"ृ",BracketRight:"े",Backslash:"ॐ",
   KeyA:"ब",KeyS:"क",KeyD:"म",KeyF:"ा",KeyG:"न",KeyH:"ज",KeyJ:"व",KeyK:"प",KeyL:"ि",Semicolon:"स",Quote:"ु",
-  KeyZ:"श",KeyX:"ह",KeyC:"अ",KeyV:"ख",KeyB:"द",KeyN:"ल",KeyM:"\\u200c",Comma:",",Period:"।",Slash:"र",Space:" "
+  KeyZ:"श",KeyX:"ह",KeyC:"अ",KeyV:"ख",KeyB:"द",KeyN:"ल",KeyM:"\u200c",Comma:",",Period:"।",Slash:"र",Space:" "
 };
 const neTraditionalShift = {
   Backquote:"॥",Digit1:"ज्ञ",Digit2:"ई",Digit3:"घ",Digit4:"द्ध",Digit5:"छ",Digit6:"ट",Digit7:"ठ",Digit8:"ड",Digit9:"ढ",Digit0:"ण",
-  Minus:"ओ",Equal:"\\u200d",KeyQ:"त्त",KeyW:"ध्ध",KeyE:"ऐ",KeyR:"च्च",KeyT:"त्त",KeyY:"थ्थ",KeyU:"ऊ",KeyI:"क्ष",KeyO:"इ",KeyP:"ए",
+  Minus:"ओ",Equal:"\u200d",KeyQ:"त्त",KeyW:"ध्ध",KeyE:"ऐ",KeyR:"च्च",KeyT:"त्त",KeyY:"थ्थ",KeyU:"ऊ",KeyI:"क्ष",KeyO:"इ",KeyP:"ए",
   BracketLeft:"ृ",BracketRight:"ै",Backslash:"ः",
   KeyA:"ब्ब",KeyS:"क्क",KeyD:"म्म",KeyF:"ँ",KeyG:"न्न",KeyH:"झ",KeyJ:"ो",KeyK:"फ",KeyL:"ी",Semicolon:"स्स",Quote:"ू",
   KeyZ:"श्श",KeyX:"ह्ह",KeyC:"ऋ",KeyV:"ॐ",KeyB:"ौ",KeyN:"ल्ल",KeyM:"ः",Comma:"ङ",Period:"श्र",Slash:"?",Space:" "
