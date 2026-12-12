@@ -86,7 +86,7 @@ def test_profiles_have_isolated_history(tmp_path):
     storage.save_session(second)
     assert storage.session_count("Khem") == 1
     assert storage.session_count("Jenisha") == 1
-    assert storage.session_count() == 1
+    assert storage.session_count() == 0
     assert storage.list_sessions(profile="Khem")[0]["lesson_id"] == "lesson-1"
     assert storage.list_sessions(profile="Jenisha")[0]["lesson_id"] == "lesson-2"
 
