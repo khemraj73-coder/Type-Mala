@@ -16,7 +16,7 @@ Repository: https://github.com/khemraj73-coder/Type-Mala
 
 ## Verification evidence
 - GitHub Actions run #58 on commit 01e4178 passed: dependency installation, 15 JavaScript tests, 4 Python tests and Ruff lint.
-- Backup/restore, strict input modes and exact completion changes were added after run #58. CI for the latest changes is pending; no claim is made that these latest changes have passed.
+- GitHub Actions run #71 passed on commit 40ac8f1: all 17 JavaScript tests, all 8 Python tests and Ruff lint passed. It covers backup/restore and exact-completion changes but predates the final IME/CSV safeguards. A new node --check UI syntax step has been added to CI; its first run is pending.
 - No Windows GUI launch, WebView2 verification, PyInstaller build, installer build, accessibility audit or performance benchmark has been performed.
 
 ## Remaining release blockers
