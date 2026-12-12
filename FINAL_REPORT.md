@@ -1,38 +1,33 @@
 # Type-Mala delivery report — 2026-12-13
 
 ## Delivery status
-The repository has moved beyond the initial skeleton, but it is still a development prototype. It is **not** a finished, validated or distributable Windows product. No phase is fully signed off.
+Type-Mala has advanced into a more functional development prototype, but it is **not** a finished, validated or distributable Windows product. No phase is fully signed off.
 
 Repository: https://github.com/khemraj73-coder/Type-Mala
 
-## Implemented in the repository
-- Bilingual English/Nepali practice screen with lesson selection.
-- Draft curriculum containing 40 English and 40 Nepali short lessons. Every lesson is explicitly marked unverified.
-- Unicode grapheme tokenizer based on Intl.Segmenter, with a fallback for runtimes without it.
-- Basic correct/wrong/pending unit feedback and practice modes (the semantics of all modes still need full acceptance testing).
-- Gross/net WPM, CPM, accuracy, errors and completion metrics.
-- SQLite session storage with basic input validation, history listing and deletion.
-- Basic history summary panel, CSV export and confirmed delete-history action.
-- Starter keyboard mapping data, Python pywebview host, bilingual README, privacy/legal and contributor documentation.
-- Node and Python regression tests plus a GitHub Actions workflow.
+## Implemented
+- Bilingual English/Nepali practice UI and 40 draft lessons per language (all unverified).
+- Unicode grapheme segmentation, live correct/wrong feedback and blind reference mode.
+- Continue, stop-on-error and no-backspace input modes; these still require full user acceptance testing.
+- Gross/net WPM, CPM, accuracy, error count and exact-match completion metrics.
+- SQLite session persistence, history summary, CSV export and delete-history confirmation.
+- Versioned JSON backup and restore with bounded input size, session-count limit, field validation and transaction rollback on invalid imports.
+- Starter layout data, Python pywebview host, packaging launcher, documentation and CI workflow.
 
-## Verification actually performed
-- The complete JavaScript test suite was run locally against copies of the repository's tokenizer, metrics, progress and full 80-lesson curriculum modules: 15 tests passed.
-- The Python SQLite storage suite was run locally against a copy of the repository storage module: 4 tests passed. Python source compilation also passed.
-- GitHub Actions run #56 on commit 7d67ef7 completed successfully: dependency installation, all 15 JavaScript tests, all 4 Python tests and Ruff lint passed. Earlier runs found tokenizer and curriculum assertion mismatches; these were corrected before the successful run.
-- No claim is made that the complete repository test suite has passed.
-- No Windows GUI launch, WebView2 verification, PyInstaller build, installer build, or performance benchmark has been performed.
+## Verification evidence
+- GitHub Actions run #58 on commit 01e4178 passed: dependency installation, 15 JavaScript tests, 4 Python tests and Ruff lint.
+- Backup/restore, strict input modes and exact completion changes were added after run #58. CI for the latest changes is pending; no claim is made that these latest changes have passed.
+- No Windows GUI launch, WebView2 verification, PyInstaller build, installer build, accessibility audit or performance benchmark has been performed.
 
 ## Remaining release blockers
-- Full Nepali physical layouts, shift/AltGr layers, keyboard diagrams and independently verified layout test vectors.
-- Native Nepali editorial review of all 40 lessons; content remains unverified and must not be presented as reviewed.
-- Full curriculum progression, adaptive practice, spaced repetition and robust semantics for each practice mode.
-- Games, custom text, profiles, classroom/kiosk functions and certificates.
-- Backup/restore, fuller dashboard and import/export safeguards.
-- Accessibility audit, keyboard-only navigation, screen-reader checks, complete localization, themes and sound options.
+- Full Nepali physical layouts, shift/AltGr layers and independently verified layout test vectors.
+- Native Nepali editorial review of all 40 Nepali lessons.
+- Adaptive practice, spaced repetition, games and custom text.
+- Profiles, classroom/kiosk support and certificates.
+- Accessibility audit, keyboard-only navigation, screen-reader checks, full localization, themes and sound controls.
 - Windows 10/11 clean-machine startup, WebView2 runtime handling, portable build, installer and signed release artifact.
 - Dependency, licence, privacy, security and performance audits.
-- CI must pass on the latest commit before a phase can be accepted.
+- Successful CI on the latest commit.
 
 ## Local commands
 - JavaScript tests: `npm test`
