@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+env:
+  WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
+  WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
+  SIGNING_CONFIGURED: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 != '' && secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD != '' }}
+
 jobs:
   windows-installer:
     runs-on: windows-latest
@@ -34,7 +39,7 @@ jobs:
           choco install innosetup --no-progress -y
           & "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe" installer.iss
       - name: Sign installer when a signing certificate is configured
-        if: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 != '' && secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD != '' }}
+        if: ${{ env.SIGNING_CONFIGURED == 'true' }}
         shell: pwsh
         run: |
           $pfxPath = Join-Path $env:RUNNER_TEMP 'type-mala-signing.pfx'
@@ -45,16 +50,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Installer signing failed.' }
           & $signtool verify /pa /v dist-installer/Type-Mala-Setup.exe
           if ($LASTEXITCODE -ne 0) { throw 'Installer signature verification failed.' }
-        env:
-          WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
-          WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
       - name: Publish standalone EXE to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           name: Type-Mala ${{ github.ref_name }}
           generate_release_notes: true
           make_latest: true
-          prerelease: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 == '' || secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD == '' }}
+          prerelease: ${{ env.SIGNING_CONFIGURED != 'true' }}
           files: dist-installer/Type-Mala-Setup.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
