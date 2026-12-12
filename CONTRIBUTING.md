@@ -1,0 +1,2 @@
+# Contributing
+Read CLAUDE.md and docs/PROGRESS.md first. Run npm test and python -m pytest. Add tests for engine and storage changes. Keep Nepali content and mappings unverified until native-speaker review and two-source mapping verification. Include source and licence details in pull requests.
