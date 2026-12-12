@@ -1,0 +1,2 @@
+# Architecture
+Browser ES modules own key events and typing engine; Python/pywebview owns the desktop window, SQLite persistence, exports and Windows integration. JSON packs hold layouts, lessons, locales and themes. Node's built-in test runner covers the JS engine; pytest covers Python persistence. WebView2 compatibility, Python 3.15 and Devanagari shaping require target-Windows measurements; no feasibility spike is claimed complete.
