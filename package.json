@@ -1,1 +1,1 @@
-{"name":"type-mala","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node --test tests/js/akshara.test.js tests/js/curriculum.test.js tests/js/metrics.test.js tests/js/practice.test.js tests/js/progress.test.js"}}
+{"name":"type-mala","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node --test tests/js/akshara.test.js tests/js/curriculum.test.js tests/js/metrics.test.js tests/js/practice.test.js tests/js/progress.test.js tests/js/adaptive.test.js tests/js/preferences.test.js"}}
