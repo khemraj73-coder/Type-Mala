@@ -6,7 +6,7 @@ Type-Mala has advanced into a more functional development prototype, but it is *
 Repository: https://github.com/khemraj73-coder/Type-Mala
 
 ## Implemented
-- Bilingual English/Nepali practice UI, 40 draft lessons per language (all unverified), and an eight-level lesson selector.
+- Bilingual English/Nepali practice UI, 40 draft lessons per language (all unverified), an eight-level lesson selector and validated user-supplied custom passages up to 1,000 characters.
 - Unicode grapheme segmentation, live correct/wrong feedback and blind reference mode.
 - Continue, stop-on-error and no-backspace input modes; these still require full user acceptance testing.
 - Gross/net WPM, CPM, accuracy, error count and exact-match completion metrics.
