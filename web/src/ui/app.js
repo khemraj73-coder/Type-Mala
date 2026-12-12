@@ -53,7 +53,7 @@ function api(){return window.pywebview?.api;}
 async function refreshHistory(){
  if(!api())return;
  try{
-  const rows=await api().list_sessions(100),summary=summarizeSessions(rows),dashboard=buildDashboard(rows),plan=analyzePerformance(rows);
+  const rows=await api().list_sessions(100,preferences.profile),summary=summarizeSessions(rows),dashboard=buildDashboard(rows),plan=analyzePerformance(rows);
   $("average-wpm").textContent=dashboard.averageWpm.toFixed(1);
   $("average-accuracy").textContent=dashboard.averageAccuracy.toFixed(1)+"%";
   $("plan-message").textContent=plan.message+" अर्को सिफारिस गरिएको तह: "+plan.recommendedLevel;
@@ -111,13 +111,13 @@ $("finish").addEventListener("click",async()=>{
  if(!api()){$("hint").textContent="डेस्कटप भण्डारण सुरु भएको छैन।";return;}
  const m=calculateMetrics({typed:$("typing").value,expected:lesson().text,startedAt:started,errors});
  try{
-  await api().save_session({lesson_id:lesson().id,language:$("language").value,typed:$("typing").value,wpm:m.grossWpm,accuracy:m.accuracy,errors:m.errors});
-  finished=true;$("hint").textContent="अभ्यास सुरक्षित भयो।";$("saved").textContent="Saved sessions: "+await api().session_count();await refreshHistory();
+  await api().save_session({lesson_id:lesson().id,language:$("language").value,typed:$("typing").value,wpm:m.grossWpm,accuracy:m.accuracy,errors:m.errors,profile:preferences.profile});
+  finished=true;$("hint").textContent="अभ्यास सुरक्षित भयो।";$("saved").textContent="Saved sessions: "+await api().session_count(preferences.profile);await refreshHistory();
  }catch{$("hint").textContent="नतिजा सुरक्षित गर्न सकिएन।";}
 });
 $("export").addEventListener("click",async()=>{
  if(!api())return;
- const rows=await api().export_sessions(),header=["id","created_at","lesson_id","language","typed","wpm","accuracy","errors"];
+ const rows=await api().export_sessions(preferences.profile),header=["id","created_at","lesson_id","language","typed","wpm","accuracy","errors"];
  const quote=v=>{let value=String(v??"");if(/^[=+\-@\t\r]/.test(value))value="'"+value;return '"'+value.replaceAll('"','""')+'"';};
  const csv=[header.join(","),...rows.map(row=>header.map(k=>quote(row[k])).join(","))].join("\r\n");
  const url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));
@@ -126,7 +126,7 @@ $("export").addEventListener("click",async()=>{
 $("backup").addEventListener("click",async()=>{
  if(!api())return;
  try{
-  const backup=await api().create_backup();
+  const backup=await api().create_backup(preferences.profile);
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="type-mala-backup.json";a.click();URL.revokeObjectURL(url);
@@ -149,7 +149,7 @@ $("backup-file").addEventListener("change",async event=>{
 });
 $("clear-history").addEventListener("click",async()=>{
  if(!api()||!confirm("सबै अभ्यास इतिहास स्थायी रूपमा मेटाउने?"))return;
- await api().delete_all_data();$("saved").textContent="अभ्यास इतिहास मेटाइयो।";await refreshHistory();
+ await api().delete_all_data(preferences.profile);$("saved").textContent="अभ्यास इतिहास मेटाइयो।";await refreshHistory();
 });
 
 function applyPreferences(){
