@@ -51,6 +51,6 @@ export function layoutCoverage(layoutId){
   if(!layout)return{supported:0,missing:0,complete:false};
   const required=["Backquote",...Array.from({length:10},(_,i)=>"Digit"+i),...letters.split("").map(c=>"Key"+c),
     "Space","Comma","Period","Slash","Semicolon","Quote","Minus","Equal","BracketLeft","BracketRight","Backslash"];
-  const supported=required.filter(key=>Object.hasOwn(layout.map,key)&&Object.hasOwn(layout.shifted,key)).length;
+  const supported=required.filter(key=>Object.hasOwn(layout.map,key)&&(Object.hasOwn(layout.shifted,key)||/^Key[A-Z]$/.test(key))).length;
   return{supported,missing:required.length-supported,complete:supported===required.length};
 }
