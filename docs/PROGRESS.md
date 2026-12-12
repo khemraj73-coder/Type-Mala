@@ -6,7 +6,7 @@ This repository contains a development prototype, not a release-ready Windows ap
 
 - [ ] Phase 1 — partial source foundation; Windows 10/11 runtime, Python 3.15, WebView2, shaping and latency gates remain unverified.
 - [ ] Phase 2 — English QWERTY starter and incomplete Nepali Romanized map only; full physical layouts and independent verification remain.
-- [x] Phase 3 — basic WPM/CPM/accuracy/error calculations, SQLite session persistence, history list and CSV export implemented; full mode semantics and edge-case validation remain.
+- [ ] Phase 3 — partial: basic WPM/CPM/accuracy/error calculations, SQLite session persistence, history list and CSV export implemented; full mode semantics and edge-case validation remain.
 - [ ] Phase 4 — 40 English + 40 Nepali draft lessons are wired to the selector; all 80 remain unverified pending native-language review and curriculum progression validation.
 - [ ] Phase 5 — basic session summary/history/CSV export implemented; backup/restore, richer dashboard and data lifecycle UX remain.
 - [ ] Phase 6 — games and adaptive/custom practice not implemented.
