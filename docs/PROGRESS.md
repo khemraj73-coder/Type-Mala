@@ -2,41 +2,56 @@
 Last updated: 2026-12-13
 
 ## Current status
-Type-Mala remains a development prototype, not a release-ready Windows application. No phase is signed off until its acceptance criteria pass on supported Windows hardware and required human review is complete.
+Type-Mala is an expanded development preview, not yet a stable production release. Code and CI milestones are tracked separately from external review, hardware acceptance, signing and public-release gates.
 
-- [ ] Phase 1 — source foundation; Windows 10/11 runtime, Python 3.12+, WebView2, Devanagari shaping and latency gates remain unverified.
-- [ ] Phase 2 — added base and Shift key maps for English US QWERTY and Nepali Unicode Romanized + Traditional QWERTY using Language Technology Kendra charts; keyboard hardware/Windows IME validation and AltGr edge cases remain.
-- [ ] Phase 3 — WPM/CPM/accuracy/error metrics, SQLite persistence and basic practice modes implemented; exact completion and input-mode handling improved, but full acceptance testing remains.
-- [ ] Phase 4 — 40 English + 40 Nepali draft lessons wired to selector; all 80 remain unverified pending native-language review.
-- [ ] Phase 5 — session summary/history, CSV export, JSON backup and validated restore implemented; backup UX and recovery testing remain.
-- [ ] Phase 6 — custom passage practice exists; 60-second Typing Sprint UI saves scored results, and recent-session adaptive recommendations can apply a suggested level; gameplay balance and full adaptive lesson scheduling remain.
-- [ ] Phase 7 — named local profiles now isolate SQLite practice history with backward-compatible migration; classroom, kiosk and certificates remain.
-- [ ] Phase 8 — added font scaling, high contrast, reduced motion, focus visibility and optional sound feedback; screen-reader, keyboard-only and user testing remain.
-- [ ] Phase 9 — added Windows CI smoke test that opens/closes a real Edge WebView2 window; pending CI result and clean physical-device installation. Optional Authenticode signing is wired but requires owner-provided PFX secrets/certificate.
-- [ ] Phase 10 — input validation and regression tests; security, privacy, dependency, licence and performance audits remain.
-- [ ] Phase 11 — release polish and complete community documentation remain.
+- [x] Learning core — English and Nepali lesson selector, grapheme-aware feedback, WPM/CPM/accuracy/error metrics, custom passages and SQLite history.
+- [ ] Nepali curriculum sign-off — 40 Nepali and 40 English draft lessons exist; all remain unverified until human review.
+- [x] Keyboard reference — English US QWERTY and Nepali Unicode Romanized + Traditional QWERTY base/Shift maps, key coverage tests and an on-screen visual keyboard with Shift toggle.
+- [ ] Keyboard acceptance — physical Windows IME, AltGr, dead keys, ZWJ/ZWNJ, conjunct formation and real keyboard verification remain.
+- [x] Typing games — 60-second Speed Sprint and 30-second Accuracy Challenge; game results save to the active profile.
+- [x] Adaptive guidance — recent, language-specific performance analysis recommends a practice level and lets the learner apply it.
+- [x] Profiles and dashboard — named local profiles isolate SQLite practice history; dashboard includes total sessions, best/average WPM, average accuracy, language counts and recent sessions. Legacy databases migrate to the default profile.
+- [x] Accessibility foundations — font scaling, high contrast, reduced motion, visible focus states and optional sound feedback.
+- [ ] Accessibility acceptance — screen reader, keyboard-only, zoom, contrast and usability testing with people who use assistive technology remain.
+- [x] Windows packaging — PyInstaller app folder and Inno Setup installer compile in Windows CI.
+- [x] WebView2 smoke — CI opened the actual Type-Mala UI in Edge WebView2, evaluated the page title, and closed the window successfully.
+- [ ] Physical Windows acceptance — clean Windows 10/11 install, upgrade, uninstall, keyboard input and long-session testing remain.
+- [ ] Code signing — Authenticode signing workflow is configured but requires a trusted PFX certificate and password supplied as repository Actions secrets.
+- [ ] Stable public release — tag-triggered direct-EXE release workflow is configured; stable release waits on language, hardware, accessibility and signing gates.
 
 ## Verification evidence
-- GitHub Actions run #122 passed both Ubuntu tests and Windows packaging, including 21 JavaScript tests, 8 Python tests, Ruff, PyInstaller folder build and Inno Setup installer compilation.
-- GitHub Actions run #123 passed both Ubuntu and Windows jobs on the latest main commit. Windows completed validation, PyInstaller packaging and Inno Setup compilation.
-- CI artifacts are build outputs, not official signed releases. The new WebView2 smoke test is pending; physical clean-machine testing, code-signing certificate and independent Nepali review remain outstanding.
+- GitHub Actions run #205 on the feature branch passed JavaScript syntax checks, JavaScript tests, Python tests, Ruff, the actual Edge WebView2 UI smoke test, PyInstaller packaging, Inno Setup compilation and both artifact uploads.
+- The PR was merged to `main` as commit `53ad0b23a801e9d566f6218744554f2d97a11bd6`.
+- Post-merge main CI run #207 passed Ubuntu tests; Windows repeat packaging was still running at the time of this update.
+- CI installer artifact from run #205: SHA-256 `6152800e1b0c3c7e254e6a9aa45fa74aeaca12f07a7e7233c8b5284266dab5dc`. It is an unsigned CI preview artifact, not a signed stable release.
 
-## Learning, profile and accessibility expansion\n- Added adaptive performance analysis, sprint score calculation, progress dashboard aggregates and regression tests. Sprint scores are saved under the active profile.\n- Added a timed typing sprint screen, per-profile local preferences, optional audio feedback, contrast/font/motion controls and a keyboard-layout coverage display.\n- SQLite now stores sessions under a profile key; old databases migrate automatically to the `default` profile. Backup/export/history/delete operations are scoped to the active profile.\n- Added Nepali Romanized QWERTY base/Shift map from the published Language Technology Kendra chart. These maps are learning/reference transcriptions and remain unverified against Windows input behavior.\n- Added an actual Edge WebView2 launch/close smoke script to Windows CI.\n- Added release gates and a language-review register. All 40 Nepali lessons remain draft content pending independent reviewer approval.\n\n## Direct Windows installer delivery
-- Added `.github/workflows/release-windows.yml`. Pushing a version tag matching `v*` runs Windows validation, builds the app and installer, then attaches `Type-Mala-Setup.exe` as a standalone GitHub Release asset (not nested in a ZIP).
-- README now points to the stable direct-EXE URL: https://github.com/khemraj73-coder/Type-Mala/releases/latest/download/Type-Mala-Setup.exe
-- The direct link becomes active only after the first tagged release is published. No version tag has been published by this change alone.
+## Learning, profiles and accessibility
+- Adaptive analysis and sprint scoring are covered by JavaScript regression tests.
+- Sprint results are saved with the active profile. Profile history, export, backup and delete operations are scoped to that profile.
+- Profile data is stored locally in SQLite. Existing databases are migrated to add the profile column without discarding history.
+- Sound feedback is disabled by default. The app provides font scaling, high contrast, reduced motion and visible keyboard focus.
+- The on-screen keyboard visualizes English QWERTY and the Nepali Unicode Romanized and Traditional base/Shift maps. The OS input method still performs actual character composition.
 
-## New in this iteration
-- Versioned Type-Mala JSON backup format with a 5 MB limit and 10,000-session limit.
-- Restore validates app identifier, backup version, session fields, finite metrics and text bounds; import uses a single SQLite transaction so invalid records do not partially restore.
-- UI can download a backup JSON and restore a selected JSON file after confirmation.
-- The lesson selector now supports eight curriculum levels and switching lessons resets the current attempt correctly. Learners can also type or paste a custom passage (up to 1,000 characters) for either language; custom input is normalized and validated. Extra typed graphemes are visibly rendered as errors. No-backspace mode now rejects edits that remove or alter previously typed text rather than padding the input with spaces.
-- Stop-on-error mode now accepts only a valid expected-text prefix, including pasted text.
-- A lesson is marked complete only when the typed grapheme sequence exactly matches the expected sequence.
-- Added Python tests for backup round-trip, atomic rollback, unsupported versions and non-finite metrics; added JS completion tests.
+## Nepali review references
+- Language Technology Kendra keyboard layout overview: https://ltk.org.np/keyboard_layouts.php
+- Romanized QWERTY chart: https://ltk.org.np/css/images/Romanized.png
+- Traditional QWERTY chart: https://ltk.org.np/css/images/Traditional.png
+- The app's maps are reference transcriptions from these published charts. They are not certified until checked against the Windows input method and hardware.
+- All 40 Nepali lessons and Nepali UI strings require an independent fluent Nepali editor/teacher review. See `docs/NEPALI_LANGUAGE_REVIEW.md`.
 
-## Next acceptance gates
-1. Publish the first version tag to generate the standalone EXE GitHub Release asset.
-2. Validate actual app startup and keyboard input on clean Windows 10/11 machines with WebView2.
-3. Have a Nepali language reviewer approve all lesson text and verify physical keyboard mappings.
-4. Finish authoritative Traditional/AltGr mapping, complete lesson review and accessibility testing with real users.\n5. Complete Windows CI WebView2 smoke test and clean-device installation verification.\n6. Add a valid Authenticode certificate to repository Actions secrets before promoting the installer from prerelease to signed public release.
+## Direct Windows installer delivery
+- `.github/workflows/release-windows.yml` builds and attaches `Type-Mala-Setup.exe` directly to a GitHub Release when a version tag matching `v*` is pushed.
+- README direct URL: https://github.com/khemraj73-coder/Type-Mala/releases/latest/download/Type-Mala-Setup.exe
+- The first public release tag has not yet been published. CI artifacts are currently available as workflow artifacts, which GitHub packages as ZIP downloads.
+- The current CI installer was extracted and verified as a Windows PE GUI executable. It is unsigned.
+
+## Release sign-off tracker
+See GitHub issue #10: https://github.com/khemraj73-coder/Type-Mala/issues/10
+
+Before a stable public release:
+1. Verify the app on clean Windows 10 and 11 devices, including install, launch, IME input, upgrade and uninstall.
+2. Have an independent Nepali editor/teacher approve all lessons and UI copy.
+3. Verify base, Shift and AltGr keyboard behavior on physical keyboards.
+4. Complete screen-reader and keyboard-only accessibility testing.
+5. Configure `WINDOWS_SIGNING_CERTIFICATE_BASE64` and `WINDOWS_SIGNING_CERTIFICATE_PASSWORD` Actions secrets with a trusted Authenticode PFX.
+6. Publish a signed installer and verify its signature.
