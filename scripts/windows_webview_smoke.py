@@ -1,17 +1,14 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Khemraj Bhattarai
 """Launch the real Type-Mala UI in Edge WebView2 on a Windows CI runner."""
-import sys
 import threading
 from pathlib import Path
 
 import webview
 
+from type_mala.bridge import Api
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-
-from type_mala.bridge import Api  # noqa: E402
-
 page = ROOT / "web" / "index.html"
 if not page.is_file():
     raise FileNotFoundError(page)
