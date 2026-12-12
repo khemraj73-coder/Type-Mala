@@ -1,0 +1,2 @@
+# Security policy
+Report vulnerabilities privately to Khemraj73@gmail.com. Do not publish personal typing history or classroom records in public issue reports. The application is intended to remain local-first and offline.
