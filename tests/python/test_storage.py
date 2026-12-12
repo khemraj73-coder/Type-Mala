@@ -1,9 +1,29 @@
-# SPDX-License-Identifier: MIT
-# Copyright (c) 2026 Khemraj Bhattarai
 from type_mala.storage import Storage
-def test_save_count_delete(tmp_path):
- s=Storage(tmp_path/"test.sqlite3")
- s.save_session({"lesson_id":"start","language":"en","typed":"hello","wpm":10,"accuracy":100,"errors":0})
- assert s.session_count()==1
- s.delete_all()
- assert s.session_count()==0
+import pytest
+
+def sample():
+    return {"lesson_id":"lesson-1","language":"ne","typed":"नमस्ते","wpm":20,"accuracy":95,"errors":1}
+
+def test_save_and_list_sessions(tmp_path):
+    storage=Storage(tmp_path/"test.sqlite3")
+    storage.save_session(sample())
+    assert storage.session_count()==1
+    row=storage.list_sessions()[0]
+    assert row["lesson_id"]=="lesson-1"
+    assert row["typed"]=="नमस्ते"
+
+def test_delete_all(tmp_path):
+    storage=Storage(tmp_path/"test.sqlite3")
+    storage.save_session(sample())
+    storage.delete_all()
+    assert storage.session_count()==0
+
+def test_rejects_invalid_accuracy(tmp_path):
+    storage=Storage(tmp_path/"test.sqlite3")
+    bad=sample();bad["accuracy"]=101
+    with pytest.raises(ValueError):storage.save_session(bad)
+
+def test_rejects_unknown_language(tmp_path):
+    storage=Storage(tmp_path/"test.sqlite3")
+    bad=sample();bad["language"]="xx"
+    with pytest.raises(ValueError):storage.save_session(bad)
