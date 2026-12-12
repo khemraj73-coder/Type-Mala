@@ -142,7 +142,7 @@ $("backup-file").addEventListener("change",async event=>{
  if(!api())return;
  try{
   const backup=JSON.parse(await file.text());
-  if(!confirm("यो backup का अभ्यासहरू हालको इतिहासमा थपिनेछन्। जारी राख्ने?"))return;
+  if(!confirm("यो backup मा भएका अभ्यासहरू तिनकै सुरक्षित प्रोफाइलमा थपिनेछन्। जारी राख्ने?"))return;
   const result=await api().restore_backup(backup);
   $("saved").textContent=result.imported+" अभ्यास पुनःस्थापना भए।";
   await refreshHistory();
@@ -150,7 +150,7 @@ $("backup-file").addEventListener("change",async event=>{
  finally{event.target.value="";}
 });
 $("clear-history").addEventListener("click",async()=>{
- if(!api()||!confirm("सबै अभ्यास इतिहास स्थायी रूपमा मेटाउने?"))return;
+ if(!api()||!confirm("हाल चयन गरिएको प्रोफाइलको सबै अभ्यास इतिहास स्थायी रूपमा मेटाउने?"))return;
  await api().delete_all_data(preferences.profile);$("saved").textContent="अभ्यास इतिहास मेटाइयो।";await refreshHistory();
 });
 
