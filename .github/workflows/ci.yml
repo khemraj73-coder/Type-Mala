@@ -34,3 +34,10 @@ jobs:
           name: Type-Mala-Windows-x64
           path: dist/Type-Mala/
           if-no-files-found: error
+      - run: choco install innosetup --no-progress -y
+      - run: '& "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe" installer.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Type-Mala-Windows-Installer
+          path: dist-installer/Type-Mala-Setup.exe
+          if-no-files-found: error
