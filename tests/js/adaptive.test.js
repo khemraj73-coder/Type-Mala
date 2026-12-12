@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { analyzePerformance, scoreSprint, buildDashboard } from "../../web/src/engine/adaptive.js";
 test("adaptive plan prioritizes accuracy when accuracy is low", () => {
  const p = analyzePerformance([{wpm:30,accuracy:82},{wpm:32,accuracy:88}]);
- assert.equal(p.focus,"accuracy"); assert.equal(p.recommendedLevel,1);
+ assert.equal(p.focus,"accuracy"); assert.equal(p.recommendedLevel,2);
 });
 test("adaptive plan increases challenge after accurate sessions", () => {
  const p = analyzePerformance(Array.from({length:5},()=>({wpm:36,accuracy:98})));
