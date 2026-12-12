@@ -1,0 +1,44 @@
+name: Publish Windows Installer
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install project and build dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Validate application
+        run: |
+          node --check web/src/ui/app.js
+          npm test
+          python -m pytest
+          python -m ruff check .
+      - name: Build Windows application
+        run: python -m PyInstaller --noconfirm --clean --windowed --name Type-Mala --paths src --collect-all webview --add-data "web;web" launcher.py
+      - name: Build direct-download installer
+        run: |
+          choco install innosetup --no-progress -y
+          & "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe" installer.iss
+      - name: Publish standalone EXE to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Type-Mala ${{ github.ref_name }}
+          generate_release_notes: true
+          make_latest: true
+          files: dist-installer/Type-Mala-Setup.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
