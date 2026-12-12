@@ -8,3 +8,9 @@ test("keeps punctuation and whitespace",()=>assert.deepEqual(tokenizeAksharas("�
 test("compares correct, wrong and pending units",()=>assert.deepEqual(compareUnits("क ख ग","क घ"),[{unit:"क",status:"correct"},{unit:" ",status:"correct"},{unit:"ख",status:"wrong"},{unit:" ",status:"pending"},{unit:"ग",status:"pending"}]));
 test("counts substitutions and inserted units",()=>assert.equal(countErrors("abc","axcd"),3));
 test("handles empty input",()=>assert.deepEqual(tokenizeAksharas(""),[]));
+
+test("shows unexpected extra typed graphemes as errors",()=>{
+ assert.deepEqual(compareUnits("क","कख"),[
+  {unit:"क",status:"correct"},{unit:"ख",status:"wrong",extra:true}
+ ]);
+});
