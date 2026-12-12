@@ -8,7 +8,7 @@ description="Offline Nepali and English typing tutor"
 requires-python=">=3.12"
 authors=[{name="Khemraj Bhattarai",email="Khemraj73@gmail.com"}]
 maintainers=[{name="Khemraj Bhattarai",email="Khemraj73@gmail.com"}]
-license={text="MIT"}
+license="MIT"
 dependencies=["pywebview>=5.0","platformdirs>=4.0"]
 [project.optional-dependencies]
 dev=["pytest>=8","ruff>=0.6","pyinstaller>=6"]
