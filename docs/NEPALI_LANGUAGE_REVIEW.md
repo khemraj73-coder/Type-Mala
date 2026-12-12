@@ -20,3 +20,8 @@ The app includes a complete US ANSI printable-key coverage map and a Roman-input
 - [ ] Review all 40 Nepali lesson passages.
 - [ ] Review all Nepali interface strings.
 - [ ] Approve with reviewer identity and date.
+
+## Reference material used for the draft key map
+- Language Technology Kendra, Nepali Unicode keyboard layouts: https://ltk.org.np/keyboard_layouts.php
+- Romanized QWERTY chart: https://ltk.org.np/css/images/Romanized.png
+- The source distinguishes Romanized and Traditional layouts and describes Romanized input as semi-phonetic. The current key map is a transcription of the published chart for learning/reference; it is not a replacement for the Windows Nepali input method and remains unverified on physical hardware.
