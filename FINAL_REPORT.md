@@ -6,7 +6,7 @@ Type-Mala has advanced into a more functional development prototype, but it is *
 Repository: https://github.com/khemraj73-coder/Type-Mala
 
 ## Implemented
-- Bilingual English/Nepali practice UI and 40 draft lessons per language (all unverified).
+- Bilingual English/Nepali practice UI, 40 draft lessons per language (all unverified), and an eight-level lesson selector.
 - Unicode grapheme segmentation, live correct/wrong feedback and blind reference mode.
 - Continue, stop-on-error and no-backspace input modes; these still require full user acceptance testing.
 - Gross/net WPM, CPM, accuracy, error count and exact-match completion metrics.
@@ -16,7 +16,7 @@ Repository: https://github.com/khemraj73-coder/Type-Mala
 
 ## Verification evidence
 - GitHub Actions run #58 on commit 01e4178 passed: dependency installation, 15 JavaScript tests, 4 Python tests and Ruff lint.
-- GitHub Actions run #71 passed on commit 40ac8f1: all 17 JavaScript tests, all 8 Python tests and Ruff lint passed. It covers backup/restore and exact-completion changes but predates the final IME/CSV safeguards. A new node --check UI syntax step has been added to CI; its first run is pending.
+- GitHub Actions run #71 passed on commit 40ac8f1 with 17 JavaScript tests, 8 Python tests and Ruff lint. Run #81 passed on commit c417023 with UI node --check, 17 JavaScript tests, 8 Python tests and Ruff lint. The latest curriculum navigation and extra-grapheme feedback changes were committed after run #81; fresh CI remains pending.
 - No Windows GUI launch, WebView2 verification, PyInstaller build, installer build, accessibility audit or performance benchmark has been performed.
 
 ## Remaining release blockers
