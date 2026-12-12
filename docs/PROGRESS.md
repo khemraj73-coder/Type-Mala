@@ -17,8 +17,8 @@ This repository contains a development prototype, not a release-ready Windows ap
 - [ ] Phase 11 — community/release polish and complete documentation remain.
 
 ## Verification evidence
-- Local Node smoke suite: 9 tests passed on copied engine/progress/curriculum test fixtures.
-- Local Python SQLite storage suite: 4 tests passed on a copied storage module.
+- Local full JavaScript test suite: 15 tests passed locally using copies of the repository's tokenizer, metrics, progress and 80-lesson curriculum modules.
+- Local Python SQLite storage suite: 4 tests passed using a copy of the repository storage module; Python source compile check also passed.
 - GitHub Actions run #28 failed on an earlier commit: 10 passed, 2 failed in the JS suite. The two assertions were corrected to match Unicode grapheme behavior; GitHub did not report a new workflow run for the later commits at the time of this update.
 - No Windows GUI launch, PyInstaller build, installer build, screen-reader check, or latency measurement has been completed.
 
