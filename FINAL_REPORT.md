@@ -19,7 +19,7 @@ Repository: https://github.com/khemraj73-coder/Type-Mala
 ## Verification actually performed
 - The complete JavaScript test suite was run locally against copies of the repository's tokenizer, metrics, progress and full 80-lesson curriculum modules: 15 tests passed.
 - The Python SQLite storage suite was run locally against a copy of the repository storage module: 4 tests passed. Python source compilation also passed.
-- GitHub Actions run #28 failed with 10 passed and 2 failed; run #40 failed with 14 passed and 1 failed due to a curriculum-level assertion mismatch. The failing assertions have since been corrected. Run #47 on the corrected latest main commit is queued/in progress, so its final result is pending.
+- GitHub Actions run #56 on commit 7d67ef7 completed successfully: dependency installation, all 15 JavaScript tests, all 4 Python tests and Ruff lint passed. Earlier runs found tokenizer and curriculum assertion mismatches; these were corrected before the successful run.
 - No claim is made that the complete repository test suite has passed.
 - No Windows GUI launch, WebView2 verification, PyInstaller build, installer build, or performance benchmark has been performed.
 
