@@ -1,0 +1,20 @@
+[build-system]
+requires=["setuptools>=68","wheel"]
+build-backend="setuptools.build_meta"
+[project]
+name="type-mala"
+version="0.1.0"
+description="Offline Nepali and English typing tutor"
+requires-python=">=3.12"
+authors=[{name="Khemraj Bhattarai",email="Khemraj73@gmail.com"}]
+maintainers=[{name="Khemraj Bhattarai",email="Khemraj73@gmail.com"}]
+license={text="MIT"}
+dependencies=["pywebview>=5.0","platformdirs>=4.0"]
+[project.optional-dependencies]
+dev=["pytest>=8","ruff>=0.6","pyinstaller>=6"]
+[tool.pytest.ini_options]
+pythonpath=["src"]
+testpaths=["tests/python"]
+[tool.ruff]
+line-length=100
+target-version="py312"
