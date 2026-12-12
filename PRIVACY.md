@@ -1,0 +1,2 @@
+# Privacy
+Type-Mala is designed for fully local use: no account, analytics, telemetry, ads or runtime network requests. Typing sessions are stored in a SQLite database under the user's local application data directory. Export/backup occurs only on explicit user action. The Python storage API provides delete_all_data; a visible Settings button is not yet implemented in this preview. Deletion is irreversible; back up first if needed.
