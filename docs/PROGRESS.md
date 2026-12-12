@@ -18,7 +18,7 @@ Type-Mala remains a development prototype, not a release-ready Windows applicati
 
 ## Verification evidence
 - GitHub Actions run #58 on commit 01e4178 passed: dependency installation, 15 JavaScript tests, 4 Python tests and Ruff lint.
-- Backup/restore, strict input modes and exact completion logic were added after run #58. A fresh CI run for these latest changes is pending.
+- GitHub Actions run #71 passed on commit 40ac8f1: 17 JavaScript tests, 8 Python tests and Ruff lint all passed. It validates the backup/restore and exact-completion changes but predates the final IME and CSV export safeguards. CI now also includes a node --check step for the UI module; validation of that latest workflow change is pending.
 - No Windows GUI launch, PyInstaller build, installer build, screen-reader check or latency measurement has been completed.
 
 ## New in this iteration
