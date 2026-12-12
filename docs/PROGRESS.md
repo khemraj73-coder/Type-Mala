@@ -25,7 +25,7 @@ Type-Mala remains a development prototype, not a release-ready Windows applicati
 - Versioned Type-Mala JSON backup format with a 5 MB limit and 10,000-session limit.
 - Restore validates app identifier, backup version, session fields, finite metrics and text bounds; import uses a single SQLite transaction so invalid records do not partially restore.
 - UI can download a backup JSON and restore a selected JSON file after confirmation.
-- The lesson selector now supports eight curriculum levels and switching lessons resets the current attempt correctly. Extra typed graphemes are visibly rendered as errors. No-backspace mode now rejects edits that remove or alter previously typed text rather than padding the input with spaces.
+- The lesson selector now supports eight curriculum levels and switching lessons resets the current attempt correctly. Learners can also type or paste a custom passage (up to 1,000 characters) for either language; custom input is normalized and validated. Extra typed graphemes are visibly rendered as errors. No-backspace mode now rejects edits that remove or alter previously typed text rather than padding the input with spaces.
 - Stop-on-error mode now accepts only a valid expected-text prefix, including pasted text.
 - A lesson is marked complete only when the typed grapheme sequence exactly matches the expected sequence.
 - Added Python tests for backup round-trip, atomic rollback, unsupported versions and non-finite metrics; added JS completion tests.
