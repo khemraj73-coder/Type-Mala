@@ -19,7 +19,8 @@ let customLesson=null;
 const lesson=()=>customLesson||visibleLessons[Number($("lesson").value)||0];
 function render(){
  const l=lesson(),states=compareUnits(l.text,$("typing").value),blind=$("mode").value==="blind";
- const typedUnitCount=tokenizeAksharas($("typing").value).length;
+ const firstPending=states.findIndex(state=>state.status==="pending");
+ const typedUnitCount=firstPending===-1?states.length:firstPending;
  renderTarget(l.text,states,typedUnitCount,blind);
  const m=started?calculateMetrics({typed:$("typing").value,expected:l.text,startedAt:started,errors}):{grossWpm:0,accuracy:100};
  $("wpm").textContent=Math.round(m.grossWpm);$("accuracy").textContent=Math.round(m.accuracy)+"%";
