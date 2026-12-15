@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Khemraj Bhattarai
 import {tokenizeAksharas,compareUnits,countErrors} from "../engine/akshara.js";
+import {createTargetRenderer} from "./target-renderer.js";
 import {calculateMetrics} from "../engine/metrics.js";
 import {summarizeSessions} from "../engine/progress.js";
 import {lessons} from "../content/lessons.js";
@@ -10,6 +11,7 @@ import {loadPreferences,savePreferences,playFeedbackTone} from "../engine/prefer
 import {layouts,layoutCoverage} from "../engine/layout.js";
 const $=id=>document.getElementById(id);
 const packs=lessons;
+const renderTarget=createTargetRenderer(document,$("target"));
 const preferenceStorage=(()=>{try{return window.localStorage;}catch{return null;}})();
 let preferences=loadPreferences(preferenceStorage),gameTimer=null,gameCorrect=0,gameIncorrect=0,gameStartedAt=0,adaptiveLevel=1;
 let started=null,errors=0,lockedLength=0,finished=false,previousTyped="",visibleLessons=[];
@@ -17,12 +19,8 @@ let customLesson=null;
 const lesson=()=>customLesson||visibleLessons[Number($("lesson").value)||0];
 function render(){
  const l=lesson(),states=compareUnits(l.text,$("typing").value),blind=$("mode").value==="blind";
- $("target").replaceChildren();
- for(let i=0;i<states.length;i++){
-  const span=document.createElement("span");span.className="unit";
-  if(!blind){if(states[i].status==="correct")span.classList.add("done");if(states[i].status==="wrong")span.classList.add("wrong");if(i===tokenizeAksharas($("typing").value).length)span.classList.add("current");}
-  span.textContent=blind?"•":states[i].unit;$("target").append(span);
- }
+ const typedUnitCount=tokenizeAksharas($("typing").value).length;
+ renderTarget(l.text,states,typedUnitCount,blind);
  const m=started?calculateMetrics({typed:$("typing").value,expected:l.text,startedAt:started,errors}):{grossWpm:0,accuracy:100};
  $("wpm").textContent=Math.round(m.grossWpm);$("accuracy").textContent=Math.round(m.accuracy)+"%";
  $("title").textContent=l.title;$("badge").textContent=l.verified?"PREVIEW":"PREVIEW · UNVERIFIED";
