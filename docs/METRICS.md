@@ -1,13 +1,15 @@
 # Metrics
-Use a monotonic high-resolution clock and ignore repeated keydown events. Standard word = 5 keystrokes.
-- Gross WPM = accepted keystrokes / 5 / elapsed minutes.
-- Net WPM = max(0, gross WPM − uncorrected errors / elapsed minutes).
-- CPM/KPM = accepted characters/keystrokes per minute.
-- Keystroke accuracy = correct keystrokes / scored keystrokes × 100.
-- Unit accuracy = correctly completed aksharas / completed aksharas × 100.
-- Nepali WPM is a conventional keystroke-equivalent rate, not whitespace-delimited word count.
-- Consistency = 100 minus coefficient of variation of rolling 5-second WPM, clamped 0–100.
-- Corrected vs uncorrected errors: wrong inputs later repaired vs errors remaining at finish.
-- Backspace rate = backspaces / scored keydowns × 100.
-- Per-key latency = monotonic intervals grouped by physical key; bigram timing = time between successive keys.
-- Finger stats use a layout-specific physical-key-to-finger map; rhythm is inter-key interval distribution.
+
+The practice controller uses a monotonic high-resolution clock. Text is NFC-normalized and segmented into grapheme/akshara units; a standard word is five units.
+
+- Gross WPM = typed units / 5 / elapsed minutes.
+- Net WPM = max(0, gross WPM − current uncorrected errors / elapsed minutes), following the existing project definition.
+- CPM = typed units / elapsed minutes.
+- Accuracy = positionally correct typed units / typed units × 100; empty input is shown as 100%.
+- Errors = current positional substitutions plus extra typed units, each counted once. Correcting text can reduce this current-error count; this is not a lifetime keystroke-error counter.
+- Completion = correct units / expected units. A lesson is complete only when typed and expected units match exactly, with no missing or extra units.
+- Game WPM uses correct units and actual elapsed seconds, with a one-second minimum to avoid division spikes.
+
+To prevent pasted text or a suspended clock from creating impossible persistent history, displayed/saved rates are sanity-capped at **1,000 WPM** and **5,000 CPM**. External repositories still reject out-of-range or non-finite values rather than silently repairing them.
+
+Consistency, corrected-versus-uncorrected lifetime errors, backspace rate, per-key latency, bigram timing, finger statistics and rhythm analysis are design ideas, not implemented metrics in this preview.

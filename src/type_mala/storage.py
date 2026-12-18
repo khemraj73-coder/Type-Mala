@@ -43,6 +43,16 @@ class Storage:
         return db
 
     @staticmethod
+    def validate_profile(profile):
+        if not isinstance(profile, str):
+            raise TypeError("Invalid profile")
+        normalized = profile.strip()
+        has_controls = any(ord(char) < 32 or ord(char) == 127 for char in normalized)
+        if not 1 <= len(normalized) <= 40 or has_controls:
+            raise ValueError("Invalid profile")
+        return normalized
+
+    @staticmethod
     def validate_session(session):
         required = ("lesson_id", "language", "typed", "wpm", "accuracy", "errors")
         if not isinstance(session, dict) or any(key not in session for key in required):
@@ -53,9 +63,7 @@ class Storage:
             raise ValueError("Invalid lesson identifier")
         if not isinstance(session["typed"], str) or len(session["typed"]) > MAX_TYPED_LENGTH:
             raise ValueError("Invalid typed text")
-        profile = session.get("profile", "default")
-        if not isinstance(profile, str) or not 1 <= len(profile.strip()) <= 40:
-            raise ValueError("Invalid profile")
+        Storage.validate_profile(session.get("profile", "default"))
         try:
             wpm = float(session["wpm"])
             accuracy = float(session["accuracy"])
@@ -73,7 +81,7 @@ class Storage:
     def insert_session(self, db, session):
         wpm, accuracy, errors = self.validate_session(session)
         created_at = session.get("created_at")
-        profile = session.get("profile", "default").strip()
+        profile = self.validate_profile(session.get("profile", "default"))
         if created_at is not None and (not isinstance(created_at, str) or len(created_at) > 100):
             raise ValueError("Invalid session timestamp")
         if created_at:
@@ -82,7 +90,7 @@ class Storage:
                     (created_at, lesson_id, language, typed, wpm, accuracy, errors, payload, profile)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (created_at, session["lesson_id"], session["language"], session["typed"],
-                 wpm, accuracy, errors, json.dumps(session, ensure_ascii=False), profile),
+                 wpm, accuracy, errors, json.dumps(session, ensure_ascii=False, allow_nan=False), profile),
             )
         else:
             db.execute(
@@ -90,7 +98,7 @@ class Storage:
                     (lesson_id, language, typed, wpm, accuracy, errors, payload, profile)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 (session["lesson_id"], session["language"], session["typed"], wpm,
-                 accuracy, errors, json.dumps(session, ensure_ascii=False), profile),
+                 accuracy, errors, json.dumps(session, ensure_ascii=False, allow_nan=False), profile),
             )
 
     def save_session(self, session):
@@ -98,16 +106,20 @@ class Storage:
             self.insert_session(db, session)
 
     def session_count(self, profile="default"):
+        selected_profile = self.validate_profile(profile)
         with self.connect() as db:
-            return db.execute("SELECT COUNT(*) FROM sessions WHERE profile = ?", (profile,)).fetchone()[0]
+            return db.execute(
+                "SELECT COUNT(*) FROM sessions WHERE profile = ?", (selected_profile,)
+            ).fetchone()[0]
 
     def list_sessions(self, limit=500, profile="default"):
         limit = max(1, min(int(limit), MAX_BACKUP_SESSIONS))
+        selected_profile = self.validate_profile(profile)
         with self.connect() as db:
             rows = db.execute(
                 """SELECT id, created_at, lesson_id, language, typed, wpm, accuracy, errors, profile
                     FROM sessions WHERE profile = ? ORDER BY id DESC LIMIT ?""",
-                (profile, limit),
+                (selected_profile, limit),
             ).fetchall()
         return [dict(row) for row in rows]
 
@@ -115,9 +127,16 @@ class Storage:
         return self.list_sessions(MAX_BACKUP_SESSIONS, profile)
 
     def create_backup(self, profile="default"):
-        backup = {"app": "Type-Mala", "version": BACKUP_VERSION, "profile": profile,
-                  "sessions": self.export_sessions(profile)}
-        encoded = json.dumps(backup, ensure_ascii=False, separators=(",", ":"))
+        selected_profile = self.validate_profile(profile)
+        backup = {
+            "app": "Type-Mala",
+            "version": BACKUP_VERSION,
+            "profile": selected_profile,
+            "sessions": self.export_sessions(selected_profile),
+        }
+        encoded = json.dumps(
+            backup, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+        )
         if len(encoded.encode("utf-8")) > MAX_BACKUP_BYTES:
             raise ValueError("Backup exceeds the maximum supported size")
         return backup
@@ -125,22 +144,29 @@ class Storage:
     def restore_backup(self, backup):
         if not isinstance(backup, dict) or backup.get("app") != "Type-Mala":
             raise ValueError("This is not a Type-Mala backup")
-        if backup.get("version") != BACKUP_VERSION:
+        version = backup.get("version")
+        if isinstance(version, bool) or version != BACKUP_VERSION:
             raise ValueError("Unsupported backup version")
         sessions = backup.get("sessions")
         if not isinstance(sessions, list) or len(sessions) > MAX_BACKUP_SESSIONS:
             raise ValueError("Invalid backup session list")
+        fallback_profile = self.validate_profile(backup.get("profile", "default"))
         try:
-            encoded = json.dumps(backup, ensure_ascii=False).encode("utf-8")
+            encoded = json.dumps(backup, ensure_ascii=False, allow_nan=False).encode("utf-8")
         except (TypeError, ValueError) as exc:
             raise ValueError("Backup contains unsupported values") from exc
         if len(encoded) > MAX_BACKUP_BYTES:
             raise ValueError("Backup exceeds the maximum supported size")
         with self.connect() as db:
             for session in sessions:
-                self.insert_session(db, session)
+                if not isinstance(session, dict):
+                    raise TypeError("Invalid backup session")
+                normalized = dict(session)
+                normalized.setdefault("profile", fallback_profile)
+                self.insert_session(db, normalized)
         return len(sessions)
 
     def delete_all(self, profile="default"):
+        selected_profile = self.validate_profile(profile)
         with self.connect() as db:
-            db.execute("DELETE FROM sessions WHERE profile = ?", (profile,))
+            db.execute("DELETE FROM sessions WHERE profile = ?", (selected_profile,))

@@ -1,49 +1,184 @@
 <!doctype html>
-<html lang="ne"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Type-Mala · टाइप-माला</title><link rel="stylesheet" href="./src/ui/styles.css"></head>
-<body><main>
-<header><div><h1>टाइप-माला</h1><p>Type-Mala · English & नेपाली typing tutor</p></div><span id="badge">PREVIEW</span></header>
-<section class="toolbar">
-<label>भाषा <select id="language"><option value="ne">नेपाली</option><option value="en">English</option></select></label>
-<label>तह <select id="level"></select></label>
-<label>पाठ <select id="lesson"></select></label>
-<label>अभ्यास विधि <select id="mode"><option value="continue">Continue</option><option value="stop">Stop on error</option><option value="blind">Blind typing</option><option value="noBackspace">No backspace</option></select></label>
-</section>
-<section class="card">
-<div class="stats"><h2 id="title">सुरुवात गरौँ</h2><div><b id="wpm">0</b><small>WPM</small><b id="accuracy">100%</b><small>Accuracy</small></div></div>
-<details class="custom-panel"><summary>आफ्नै पाठ अभ्यास गर्नुहोस्</summary><textarea id="custom-text" rows="3" maxlength="1000" placeholder="यहाँ आफ्नै नेपाली वा अंग्रेजी पाठ राख्नुहोस्…"></textarea><button id="load-custom">यो पाठ अभ्यास गर्ने</button><small>अधिकतम १,००० अक्षर। आफ्नै पाठ स्थानीय रूपमा मात्र प्रयोग हुन्छ।</small></details>
-<div id="target" aria-label="Practice text"></div>
-<textarea id="typing" spellcheck="false" aria-label="Type practice text here" placeholder="यहाँ टाइप गर्नुहोस्…"></textarea>
-<p id="hint" aria-live="polite">सही अक्षर टाइप गर्दै अघि बढ्नुहोस्।</p>
-<button id="reset">फेरि सुरु</button><button id="finish">Save result</button>
-<p id="saved" aria-live="polite"></p>
-</section>
+<html lang="ne" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Type-Mala — offline-first English and Nepali typing practice">
+  <title>Type-Mala · टाइप-माला</title>
+  <link rel="stylesheet" href="./src/ui/styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="i-practice" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 9h.01M11 9h.01M15 9h.01M18 9h.01M7 13h.01M11 13h.01M15 13h.01M18 13h.01M8 16h8"/></symbol>
+    <symbol id="i-progress" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M7 15l4-4 3 2 5-6"/><path d="M16 7h3v3"/></symbol>
+    <symbol id="i-games" viewBox="0 0 24 24"><path d="m13 2-8 12h7l-1 8 8-12h-7l1-8Z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.2 3.4-6 8-6s7.3 1.8 8 6"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M22 12h-3M12 22v-3M2 12h3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 7M4 4v6h6"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H4V3h1Z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m8 12 3 3 5-6"/></symbol>
+  </svg>
 
-<section class="card" aria-labelledby="game-heading">
-<h2 id="game-heading">Typing Sprint · ६० सेकेन्ड खेल</h2>
-<p>खेल मोड छान्नुहोस् र देखाइएको वाक्य टाइप गर्नुहोस्।</p><label>Game mode <select id="game-mode"><option value="sprint">60-second Speed Sprint</option><option value="accuracy">30-second Accuracy Challenge (first error ends run)</option></select></label>
-<div class="stats"><b id="game-time">60</b><small>Seconds</small></div>
-<div id="game-target" class="game-target" aria-live="polite">खेल सुरु गर्न Start थिच्नुहोस्।</div>
-<textarea id="game-input" aria-label="Typing sprint input" disabled placeholder="खेल सुरु भएपछि यहाँ टाइप गर्नुहोस्"></textarea>
-<button id="game-start">Start game</button><button id="game-stop">Finish game</button><p id="game-result" aria-live="polite"></p>
-</section>
-<section class="card" aria-labelledby="settings-heading">
-<h2 id="settings-heading">Accessibility, Sound & Profiles</h2>
-<div class="settings-grid">
-<label>Font size <select id="font-scale"><option value="0.85">85%</option><option value="1">100%</option><option value="1.2">120%</option><option value="1.4">140%</option><option value="1.6">160%</option></select></label>
-<label><input id="high-contrast" type="checkbox"> High contrast</label>
-<label><input id="reduced-motion" type="checkbox"> Reduce motion</label>
-<label><input id="sound-enabled" type="checkbox"> Sound feedback (off by default)</label>
-<label>Profile <select id="active-profile"><option value="default">default</option></select></label>
-<input id="new-profile" maxlength="40" placeholder="New profile name"><button id="save-profile">Add profile</button>
-</div>
-<p class="muted">Profile selection is currently a local preference; session history is shared, not yet isolated per profile.</p>
-<h3>Keyboard layout</h3><label>Input layout <select id="keyboard-layout"><option value="en-qwerty">English QWERTY</option><option value="ne-romanized">Nepali Unicode Romanized</option><option value="ne-traditional">Nepali Unicode Traditional</option></select></label>
-<p id="layout-status" aria-live="polite"></p><label><input id="keyboard-shift" type="checkbox"> Shift layer</label><div id="keyboard-visual" aria-label="Selected keyboard layout visual reference"></div>
-</section>
-<section class="card history"><div class="stats"><h2>अभ्यास प्रगति</h2><div><b id="total">0</b><small>Sessions</small><b id="best">0</b><small>Best WPM</small><b id="average-wpm">0</b><small>Average WPM</small><b id="average-accuracy">0%</b><small>Average accuracy</small></div></div><p id="plan-message" aria-live="polite">अभ्यास इतिहास उपलब्ध भएपछि व्यक्तिगत सुझाव देखिनेछ।</p><button id="use-adaptive-level">सिफारिस गरिएको तह सुरु गर्नुहोस्</button>
-<div id="history-list" aria-live="polite">अहिलेसम्म अभ्यास सुरक्षित गरिएको छैन।</div>
-<button id="export">Export CSV</button><button id="backup">Download backup</button><button id="restore">Restore backup</button><input id="backup-file" type="file" accept="application/json,.json" hidden><button id="clear-history" class="danger">Delete all history</button>
-</section>
-<footer>Created and maintained by Khemraj Bhattarai · Practice results are not official certifications.</footer>
-</main><script type="module" src="./src/ui/app.js"></script></body></html>
+  <a class="skip-link" href="#main-content" data-i18n="skip">मुख्य सामग्रीमा जानुहोस्</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#practice" data-view-target="practice" aria-label="Type-Mala home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44"><path d="M10 29c4-12 20-17 27-8"/><circle cx="11" cy="29" r="3"/><circle cx="15" cy="20" r="3"/><circle cx="23" cy="15" r="3"/><circle cx="32" cy="16" r="3"/><circle cx="37" cy="22" r="3"/><path d="M12 33c7 4 15 3 20-2"/></svg>
+        </span>
+        <span class="brand-copy"><strong>Type-Mala <span lang="ne">टाइप-माला</span></strong><small data-i18n="tagline">आत्मविश्वासका साथ टाइप गर्न सिक्नुहोस्</small></span>
+      </a>
+
+      <nav class="nav-shell" data-i18n-aria-label="mainNav" aria-label="मुख्य नेभिगेसन">
+        <div class="main-nav" role="tablist" data-i18n-aria-label="mainNav" aria-label="मुख्य नेभिगेसन">
+          <button class="nav-button active" id="practice-tab" type="button" role="tab" aria-selected="true" aria-controls="practice-view" data-view="practice"><svg class="icon" aria-hidden="true"><use href="#i-practice"/></svg><span data-i18n="navPractice">अभ्यास</span></button>
+          <button class="nav-button" id="progress-tab" type="button" role="tab" aria-selected="false" aria-controls="progress-view" data-view="progress" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-progress"/></svg><span data-i18n="navProgress">प्रगति</span></button>
+          <button class="nav-button" id="games-tab" type="button" role="tab" aria-selected="false" aria-controls="games-view" data-view="games" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-games"/></svg><span data-i18n="navGames">खेल</span></button>
+          <button class="nav-button" id="settings-tab" type="button" role="tab" aria-selected="false" aria-controls="settings-view" data-view="settings" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span data-i18n="navSettings">सेटिङ</span></button>
+        </div>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="language-switch" role="group" data-i18n-aria-label="interfaceLanguage" aria-label="इन्टरफेस भाषा">
+          <button type="button" data-ui-language="en" lang="en" aria-pressed="false">EN</button>
+          <button type="button" data-ui-language="ne" lang="ne" aria-pressed="true">ने</button>
+        </div>
+        <button class="profile-chip" type="button" data-view-target="settings" data-i18n-aria-label="openSettings" aria-label="प्रोफाइल सेटिङ खोल्नुहोस्">
+          <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span id="header-profile">Default profile</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main">
+    <section class="view" id="practice-view" role="tabpanel" aria-labelledby="practice-tab">
+      <div class="page-heading">
+        <div><p class="eyebrow" data-i18n="practiceEyebrow">तपाईंको अभ्यास स्थान</p><h1 data-i18n="practiceTitle">सानो कदम। बलियो टाइपिङ।</h1><p class="page-subtitle" data-i18n="practiceSubtitle">पाठ छान्नुहोस्, आफ्नो लय भेट्टाउनुहोस्, र गतिभन्दा पहिले शुद्धता बढाउनुहोस्।</p></div>
+        <span class="storage-badge" id="storage-badge"><span class="status-dot"></span><span>Browser · local storage</span></span>
+      </div>
+
+      <div class="metric-grid" aria-label="Live practice metrics">
+        <article class="metric-card"><span class="metric-icon green"><svg class="icon" aria-hidden="true"><use href="#i-games"/></svg></span><div><strong id="wpm">0</strong><span data-i18n="wpm">WPM</span></div></article>
+        <article class="metric-card"><span class="metric-icon blue"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg></span><div><strong id="accuracy">100%</strong><span data-i18n="accuracy">शुद्धता</span></div></article>
+        <article class="metric-card"><span class="metric-icon amber"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span><div><strong id="practice-time">00:00</strong><span data-i18n="time">समय</span></div></article>
+        <article class="metric-card"><span class="metric-icon red"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span><div><strong id="errors">0</strong><span data-i18n="errors">गल्ती</span></div></article>
+      </div>
+
+      <div class="practice-layout">
+        <section class="card practice-card" aria-labelledby="title">
+          <div class="card-heading practice-heading"><div><p class="section-kicker" id="lesson-kicker">नेपाली · तह 1</p><h2 id="title">सुरुवात गरौँ</h2></div><span class="draft-badge" id="badge">PREVIEW</span></div>
+
+          <div class="toolbar" role="group" data-i18n-aria-label="lessonSetup" aria-label="पाठ सेटअप">
+            <label><span data-i18n="practiceLanguage">अभ्यास भाषा</span><select id="language"><option value="ne">नेपाली</option><option value="en">English</option></select></label>
+            <label><span data-i18n="level">तह</span><select id="level"></select></label>
+            <label class="lesson-select"><span data-i18n="lesson">पाठ</span><select id="lesson"></select></label>
+            <label><span data-i18n="practiceMode">अभ्यास विधि</span><select id="mode"><option value="continue" data-i18n="modeContinue">निरन्तर</option><option value="stop" data-i18n="modeStop">गल्तीमा रोकिने</option><option value="blind" data-i18n="modeBlind">ब्लाइन्ड टाइपिङ</option><option value="noBackspace" data-i18n="modeNoBackspace">ब्याकस्पेस बिना</option></select></label>
+          </div>
+
+          <details class="custom-panel">
+            <summary data-i18n="customSummary">आफ्नै पाठ अभ्यास गर्नुहोस्</summary>
+            <div class="custom-body"><label class="sr-only" for="custom-text" data-i18n="customSummary">आफ्नै पाठ अभ्यास गर्नुहोस्</label><textarea id="custom-text" rows="3" maxlength="1000" data-i18n-placeholder="customPlaceholder" placeholder="यहाँ अङ्ग्रेजी वा नेपाली पाठ लेख्नुहोस् वा टाँस्नुहोस्…"></textarea><div class="custom-actions"><button class="button secondary small" id="load-custom" type="button" data-i18n="loadCustom">यो पाठ अभ्यास गर्ने</button><small data-i18n="customHelp">अधिकतम १,००० अक्षर। आफ्नै पाठ यही उपकरणमा मात्र रहन्छ।</small></div></div>
+          </details>
+
+          <div id="target" class="typing-target" aria-label="अभ्यास पाठ"></div>
+          <div class="progress-track" id="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria-label="completion" aria-label="पूरा भएको"><span id="practice-progress-bar"></span></div>
+
+          <div class="input-label-row"><label for="typing" data-i18n="typingLabel">तपाईंले टाइप गरेको</label><span id="input-mode-note"></span></div>
+          <textarea id="typing" class="typing-input" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="hint saved" data-i18n-aria-label="typingLabel" aria-label="तपाईंले टाइप गरेको" data-i18n-placeholder="typingPlaceholderNe" placeholder="यहाँ नेपाली टाइप गर्न सुरु गर्नुहोस्…"></textarea>
+          <div class="practice-feedback"><p id="hint" aria-live="polite" data-i18n="hintDefault">सुरु गर्न टाइप गर्नुहोस्। पहिले शुद्धता, त्यसपछि गति।</p><p id="saved" aria-live="polite"></p></div>
+          <div class="button-row">
+            <button class="button secondary" id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg><span data-i18n="restart">फेरि सुरु</span></button>
+            <button class="button primary" id="finish" type="button"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span data-i18n="saveResult">नतिजा सुरक्षित गर्ने</span></button>
+            <button class="button ghost" id="next-lesson" type="button"><span data-i18n="nextLesson">अर्को पाठ</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+          <p class="autosave-note" data-i18n="autoSaveNote">पूरा पाठ स्वतः सुरक्षित हुन्छ। अधुरो प्रयास पनि सुरक्षित गर्न सक्नुहुन्छ।</p>
+        </section>
+
+        <aside class="practice-sidebar">
+          <section class="card plan-card">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg></span>
+            <h2 data-i18n="planTitle">तपाईंको अभ्यास योजना</h2>
+            <p id="plan-message" aria-live="polite" data-i18n="planEmpty">व्यक्तिगत सुझाव पाउन केही पाठ पूरा गर्नुहोस्।</p>
+            <strong class="plan-level" id="plan-level"></strong>
+            <button class="button secondary full-width" id="use-adaptive-level" type="button" data-i18n="applyPlan">सिफारिस गरिएको तह सुरु गर्नुहोस्</button>
+          </section>
+          <section class="card details-card">
+            <h2 data-i18n="sessionDetails">सत्रको विवरण</h2>
+            <dl class="detail-list"><div><dt data-i18n="netWpm">नेट WPM</dt><dd id="net-wpm">0.0</dd></div><div><dt data-i18n="cpm">CPM</dt><dd id="cpm">0</dd></div><div><dt data-i18n="completion">पूरा भएको</dt><dd id="completion">0%</dd></div></dl>
+          </section>
+          <section class="card focus-card"><span class="feature-icon amber"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><h2 data-i18n="focusTitle">शान्त अभ्यास सत्र</h2><p data-i18n="focusText">हात खुकुलो राख्नुहोस्, पाठमा आँखा राख्नुहोस्, र आवश्यक परे छोटो विश्राम लिनुहोस्।</p></section>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="progress-view" role="tabpanel" aria-labelledby="progress-tab" hidden>
+      <div class="page-heading"><div><p class="eyebrow" data-i18n="progressEyebrow">तपाईंको सिकाइ यात्रा</p><h1 tabindex="-1" data-i18n="progressTitle">देखिने प्रगति</h1><p class="page-subtitle" data-i18n="progressSubtitle">हालका सत्रहरू हेर्नुहोस्, प्रवृत्ति बुझ्नुहोस्, र स्थानीय इतिहासको ब्याकअप राख्नुहोस्।</p></div></div>
+      <div class="metric-grid progress-metrics">
+        <article class="metric-card"><span class="metric-icon green"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><div><strong id="total">0</strong><span data-i18n="sessions">सत्रहरू</span></div></article>
+        <article class="metric-card"><span class="metric-icon amber"><svg class="icon" aria-hidden="true"><use href="#i-games"/></svg></span><div><strong id="best">0</strong><span data-i18n="bestWpm">उत्कृष्ट WPM</span></div></article>
+        <article class="metric-card"><span class="metric-icon blue"><svg class="icon" aria-hidden="true"><use href="#i-progress"/></svg></span><div><strong id="average-wpm">0</strong><span data-i18n="averageWpm">औसत WPM</span></div></article>
+        <article class="metric-card"><span class="metric-icon purple"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg></span><div><strong id="average-accuracy">0%</strong><span data-i18n="averageAccuracy">औसत शुद्धता</span></div></article>
+      </div>
+      <div class="dashboard-grid">
+        <section class="card chart-card"><div class="card-heading"><div><h2 data-i18n="recentSpeed">हालको गति</h2><p data-i18n="recentSpeedHelp">पछिल्ला सात सुरक्षित सत्रहरूको WPM</p></div></div><div id="progress-chart" class="bar-chart" role="img" data-i18n-aria-label="recentSpeed" aria-label="हालको गति"></div></section>
+        <section class="card language-card"><div class="card-heading"><h2 data-i18n="languageBreakdown">अभ्यास भाषाहरू</h2></div><div class="language-stat"><span><i class="language-dot nepali-dot"></i><span data-i18n="nepaliSessions">नेपाली सत्रहरू</span></span><strong id="nepali-count">0</strong></div><div class="language-stat"><span><i class="language-dot english-dot"></i><span data-i18n="englishSessions">अङ्ग्रेजी सत्रहरू</span></span><strong id="english-count">0</strong></div><div class="privacy-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><p data-i18n="dataPrivacyHelp">खाता, विज्ञापन, एनालिटिक्स, टेलिमेट्री वा रनटाइम नेटवर्क कल छैन। नियमित ब्याकअप लिएर सुरक्षित ठाउँमा राख्नुहोस्।</p></div></section>
+      </div>
+      <section class="card history-card"><div class="card-heading"><h2 data-i18n="recentSessions">हालका सत्रहरू</h2></div><div id="history-list" class="history-list" aria-live="polite" data-i18n="noHistory">अहिलेसम्म कुनै सत्र सुरक्षित छैन। पूरा अभ्यास यहाँ देखिनेछ।</div></section>
+      <section class="card data-card"><div><h2 data-i18n="dataActions">एक्सपोर्ट र डेटा नियन्त्रण</h2><p data-i18n="dataActionsHelp">फाइलहरू स्थानीय रूपमा बन्छन्। विश्वसनीय ब्याकअप मात्र पुनःस्थापना गर्नुहोस्।</p></div><div class="button-row data-buttons"><button class="button secondary" id="export" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="exportCsv">CSV एक्सपोर्ट</span></button><button class="button secondary" id="backup" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="downloadBackup">ब्याकअप डाउनलोड</span></button><button class="button secondary" id="restore" type="button"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span data-i18n="restoreBackup">ब्याकअप पुनःस्थापना</span></button><input id="backup-file" type="file" accept="application/json,.json" hidden><button class="button danger" id="clear-history" type="button"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span data-i18n="deleteHistory">प्रोफाइल इतिहास मेटाउने</span></button></div><p id="data-status" class="data-status" aria-live="polite"></p></section>
+    </section>
+
+    <section class="view" id="games-view" role="tabpanel" aria-labelledby="games-tab" hidden>
+      <div class="page-heading"><div><p class="eyebrow" data-i18n="gamesEyebrow">सानो चुनौती</p><h1 tabindex="-1" data-i18n="gamesTitle">टाइपिङ खेलहरू</h1><p class="page-subtitle" data-i18n="gamesSubtitle">छोटो, समयबद्ध अभ्यासबाट गति र एकाग्रता बढाउनुहोस्।</p></div></div>
+      <div class="game-layout">
+        <section class="card game-card" aria-labelledby="game-heading">
+          <div class="card-heading"><div><h2 id="game-heading" data-i18n="gamesTitle">टाइपिङ खेलहरू</h2><p data-i18n="gameHelp">स्पिड स्प्रिन्टमा पाठ पूरा गर्दा अर्को आउँछ। शुद्धता चुनौतीमा पहिलो गल्तीले खेल सकिन्छ।</p></div><span class="draft-badge" id="game-language">नेपाली</span></div>
+          <div class="game-controls"><label><span data-i18n="gameMode">खेल मोड</span><select id="game-mode"><option value="sprint" data-i18n="sprintOption">६० सेकेन्ड स्पिड स्प्रिन्ट</option><option value="accuracy" data-i18n="accuracyOption">३० सेकेन्ड शुद्धता चुनौती</option></select></label><div class="game-timer"><strong id="game-time">60</strong><span data-i18n="seconds">सेकेन्ड</span></div></div>
+          <div class="game-live-stats"><span><small data-i18n="score">स्कोर</small><strong id="game-score">0</strong></span><span><small data-i18n="accuracy">शुद्धता</small><strong id="game-accuracy">100%</strong></span></div>
+          <div id="game-target" class="typing-target game-target" aria-live="off" data-i18n="gameReady">तयार भएपछि Start game थिच्नुहोस्।</div>
+          <label class="sr-only" for="game-input" data-i18n="typingLabel">तपाईंले टाइप गरेको</label>
+          <textarea id="game-input" class="typing-input" spellcheck="false" autocomplete="off" disabled data-i18n-aria-label="typingLabel" aria-label="तपाईंले टाइप गरेको" data-i18n-placeholder="gameInputPlaceholder" placeholder="खेल सुरु भएपछि टाइप गर्ने ठाउँ खुल्नेछ"></textarea>
+          <div class="button-row"><button class="button primary" id="game-start" type="button"><svg class="icon" aria-hidden="true"><use href="#i-games"/></svg><span data-i18n="startGame">खेल सुरु गर्ने</span></button><button class="button secondary" id="game-stop" type="button" disabled data-i18n="finishGame">खेल सकाउने</button></div>
+          <p id="game-result" class="game-result" aria-live="polite"></p>
+        </section>
+        <aside class="card focus-card game-aside"><span class="feature-icon amber"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span><h2 data-i18n="focusTitle">शान्त अभ्यास सत्र</h2><p data-i18n="gameHelp">स्पिड स्प्रिन्टमा पाठ पूरा गर्दा अर्को आउँछ। शुद्धता चुनौतीमा पहिलो गल्तीले खेल सकिन्छ।</p><div class="privacy-note"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><p data-i18n="autoSaveNote">पूरा पाठ स्वतः सुरक्षित हुन्छ। अधुरो प्रयास पनि सुरक्षित गर्न सक्नुहुन्छ।</p></div></aside>
+      </div>
+    </section>
+
+    <section class="view" id="settings-view" role="tabpanel" aria-labelledby="settings-tab" hidden>
+      <div class="page-heading"><div><p class="eyebrow" data-i18n="settingsEyebrow">आफ्नै अनुसार बनाउनुहोस्</p><h1 tabindex="-1" data-i18n="settingsTitle">सेटिङ र पहुँचयोग्यता</h1><p class="page-subtitle" data-i18n="settingsSubtitle">इन्टरफेस मिलाउनुहोस्, स्थानीय प्रोफाइल व्यवस्थापन गर्नुहोस्, र किबोर्ड सन्दर्भ हेर्नुहोस्।</p></div></div>
+      <div class="settings-layout">
+        <section class="card settings-card" aria-labelledby="appearance-heading"><div class="card-heading"><div><h2 id="appearance-heading" data-i18n="appearanceTitle">रूप र प्रतिक्रिया</h2><p data-i18n="appearanceHelp">प्राथमिकताहरू यही उपकरणमा सुरक्षित हुन्छन् र तुरुन्तै लागू हुन्छन्।</p></div></div><div class="settings-grid">
+          <label><span data-i18n="theme">थीम</span><select id="theme"><option value="light" data-i18n="themeLight">उजेलो</option><option value="dark" data-i18n="themeDark">गाढा</option><option value="system" data-i18n="themeSystem">प्रणाली अनुसार</option></select></label>
+          <label><span data-i18n="fontSize">अक्षरको आकार</span><select id="font-scale"><option value="0.85">85%</option><option value="1">100%</option><option value="1.2">120%</option><option value="1.4">140%</option><option value="1.6">160%</option></select></label>
+          <label class="check-label"><input id="high-contrast" type="checkbox"><span data-i18n="highContrast">उच्च कन्ट्रास्ट</span></label>
+          <label class="check-label"><input id="reduced-motion" type="checkbox"><span data-i18n="reducedMotion">गति घटाउने</span></label>
+          <label class="check-label"><input id="sound-enabled" type="checkbox"><span data-i18n="soundEnabled">ध्वनि प्रतिक्रिया</span></label>
+          <p class="setting-help" data-i18n="soundHelp">गल्ती र पूर्तिका लागि वैकल्पिक स्वर; पूर्वनिर्धारित रूपमा बन्द।</p>
+        </div></section>
+
+        <section class="card settings-card" aria-labelledby="profiles-heading"><div class="card-heading"><div><h2 id="profiles-heading" data-i18n="profilesTitle">स्थानीय प्रोफाइलहरू</h2><p data-i18n="profilesHelp">प्रत्येक प्रोफाइलको अभ्यास इतिहास यही उपकरणमा अलग रहन्छ।</p></div></div><div class="settings-grid profile-grid"><label><span data-i18n="profile">प्रोफाइल</span><select id="active-profile"><option value="default">Default profile</option></select></label><label><span data-i18n="addProfile">प्रोफाइल थप्ने</span><input id="new-profile" maxlength="40" data-i18n-placeholder="newProfilePlaceholder" placeholder="नयाँ प्रोफाइल नाम"></label></div><div class="button-row"><button class="button primary" id="save-profile" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="addProfile">प्रोफाइल थप्ने</span></button><button class="button danger" id="delete-profile" type="button"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span data-i18n="deleteProfile">प्रोफाइल मेटाउने</span></button></div><p class="setting-help" data-i18n="deleteProfileHelp">प्रोफाइल मेटाउँदा त्यसको अभ्यास इतिहास पनि स्थायी रूपमा मेटिन्छ।</p></section>
+
+        <section class="card settings-card keyboard-card" aria-labelledby="keyboard-heading"><div class="card-heading"><div><h2 id="keyboard-heading" data-i18n="keyboardTitle">किबोर्ड सन्दर्भ</h2><p data-i18n="keyboardHelp">सन्दर्भ मात्र—वास्तविक नेपाली इनपुट ऑपरेटिंग सिस्टमले सम्हाल्छ। भौतिक लेआउट, AltGr र डेड कीहरू अझै अप्रमाणित छन्।</p></div></div><div class="settings-grid keyboard-controls"><label><span data-i18n="inputLayout">इनपुट लेआउट</span><select id="keyboard-layout"><option value="en-qwerty">English QWERTY</option><option value="ne-romanized">Nepali Unicode Romanized</option><option value="ne-traditional">Nepali Unicode Traditional</option></select></label><label class="check-label"><input id="keyboard-shift" type="checkbox"><span data-i18n="shiftLayer">Shift तह देखाउने</span></label></div><p id="layout-status" class="layout-status" aria-live="polite"></p><div id="keyboard-visual" aria-label="Selected keyboard layout visual reference"></div></section>
+
+        <section class="card settings-card about-card"><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><div><h2 data-i18n="dataPrivacyTitle">गोपनीयताको डिजाइन</h2><p data-i18n="dataPrivacyHelp">खाता, विज्ञापन, एनालिटिक्स, टेलिमेट्री वा रनटाइम नेटवर्क कल छैन। नियमित ब्याकअप लिएर सुरक्षित ठाउँमा राख्नुहोस्।</p></div></section>
+        <section class="card settings-card about-card"><span class="brand-mark small" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M10 29c4-12 20-17 27-8"/><circle cx="11" cy="29" r="3"/><circle cx="15" cy="20" r="3"/><circle cx="23" cy="15" r="3"/><circle cx="32" cy="16" r="3"/><circle cx="37" cy="22" r="3"/><path d="M12 33c7 4 15 3 20-2"/></svg></span><div><h2 data-i18n="aboutTitle">Type-Mala बारे</h2><p data-i18n="aboutText">निर्माण तथा मर्मत: खेमराज भट्टराई। अभ्यास नतिजा सूचक मात्र हुन्, आधिकारिक प्रमाणपत्र होइनन्।</p></div></section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer" data-i18n="footer">निर्माण तथा मर्मत: खेमराज भट्टराई · अभ्यास नतिजा आधिकारिक प्रमाणपत्र होइनन्।</footer>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="./src/ui/app.js"></script>
+</body>
+</html>

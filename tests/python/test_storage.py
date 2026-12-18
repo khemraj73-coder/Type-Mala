@@ -117,3 +117,36 @@ def test_old_database_migrates_with_default_profile(tmp_path):
     storage = Storage(path)
     assert storage.session_count("default") == 1
     assert storage.list_sessions()[0]["profile"] == "default"
+
+
+def test_restore_uses_backup_profile_for_legacy_records(tmp_path):
+    storage = Storage(tmp_path / "profile-fallback.sqlite3")
+    record = sample()
+    backup = {"app": "Type-Mala", "version": 1, "profile": "Khem", "sessions": [record]}
+    assert storage.restore_backup(backup) == 1
+    assert storage.session_count("Khem") == 1
+    assert storage.session_count() == 0
+
+
+def test_profile_names_are_normalized_and_validated(tmp_path):
+    storage = Storage(tmp_path / "profile-validation.sqlite3")
+    storage.save_session({**sample(), "profile": "  Khem  "})
+    assert storage.session_count(" Khem ") == 1
+    with pytest.raises(ValueError):
+        storage.save_session({**sample(), "profile": "bad\nname"})
+    with pytest.raises(ValueError):
+        storage.list_sessions(profile="")
+
+
+def test_restore_rejects_boolean_version_and_non_finite_payload(tmp_path):
+    storage = Storage(tmp_path / "strict-backup.sqlite3")
+    with pytest.raises(ValueError):
+        storage.restore_backup({"app": "Type-Mala", "version": True, "sessions": []})
+    backup = {
+        "app": "Type-Mala",
+        "version": 1,
+        "sessions": [{**sample(), "extra": float("nan")}],
+    }
+    with pytest.raises(ValueError):
+        storage.restore_backup(backup)
+    assert storage.session_count() == 0

@@ -14,3 +14,11 @@ test("counts a fully correct Devanagari lesson as complete",()=>{
  const m=calculateMetrics({typed:"नमस्ते",expected:"नमस्ते",startedAt:0,endedAt:60000});
  assert.equal(m.completed,true);assert.equal(m.accuracy,100);
 });
+test("does not double-count extra graphemes in default errors",()=>{
+ const m=calculateMetrics({typed:"abc",expected:"a",startedAt:0,endedAt:60000});
+ assert.equal(m.errors,2);assert.equal(m.correctUnits,1);
+});
+test("caps impossible paste-rate metrics to persistence-safe bounds",()=>{
+ const m=calculateMetrics({typed:"hello",expected:"hello",startedAt:1000,endedAt:1000});
+ assert.equal(m.grossWpm,1000);assert.equal(m.cpm,5000);assert.equal(m.completed,true);
+});

@@ -27,6 +27,13 @@ def on_loaded():
     title = window.evaluate_js("document.title")
     if not title or "Type-Mala" not in title:
         raise RuntimeError(f"Type-Mala UI did not load correctly: {title!r}")
+    ready = window.evaluate_js(
+        "document.documentElement.dataset.appReady === 'true' && "
+        "document.querySelectorAll('#target .unit').length > 0 && "
+        "document.querySelectorAll('#lesson option').length === 5"
+    )
+    if ready is not True:
+        raise RuntimeError("Type-Mala controller or lesson view did not initialize")
     timer = threading.Timer(6, window.destroy)
     timer.daemon = True
     timer.start()

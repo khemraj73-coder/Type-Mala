@@ -2,48 +2,69 @@
 
 Created and maintained by **Khemraj Bhattarai**.
 
-An offline-first Windows typing tutor for English and Nepali (Devanagari). This is an early development preview (v0.1.0), not a complete v1.0 product. All 40 Nepali lessons and 40 English lessons remain draft content pending independent language review. Keyboard maps are provided as learning references but are not yet certified against physical Windows keyboard input.
-
-## Download for Windows
-
-The intended public download is the standalone **Type-Mala-Setup.exe** installer (not a ZIP archive). Once a version tag such as `v0.1.0` is published, download the EXE directly from:
-
-**[Download Type-Mala for Windows (.exe)](https://github.com/khemraj73-coder/Type-Mala/releases/latest/download/Type-Mala-Setup.exe)**
-
-The installer is configured for per-user installation and does not require administrator privileges. The release workflow builds and attaches the EXE directly to GitHub Releases. Until the first tagged release is published, this link will not have an installer to download. CI builds are unsigned unless a trusted Authenticode certificate is configured in repository Actions secrets; unsigned preview builds may show a SmartScreen warning.
+Type-Mala is an offline-first typing tutor for English and Nepali (Devanagari). The current **v0.1.0 development preview** has a complete local practice vertical slice, but it is not a stable v1.0 product. All 40 Nepali and 40 English lessons remain draft content pending independent language review. Keyboard maps are learning references, not certified physical Windows/IME mappings.
 
 ## Current preview features
 
-- English QWERTY and Nepali Unicode Romanized/Traditional QWERTY reference maps, including base and Shift layers and an on-screen visual keyboard.
-- Continue, Stop-on-error, Blind typing and No-backspace practice modes.
+- Responsive Nepali/English interface with light, dark and system themes.
+- 40 lessons per language across eight levels, plus custom passages up to 1,000 characters.
+- Continue, Stop-on-error, Blind typing and No-backspace modes with grapheme-aware feedback.
+- Live WPM, net WPM, CPM, accuracy, errors, elapsed time and completion metrics.
+- Automatic saving for completed lessons and manual saving for unfinished attempts.
 - 60-second Speed Sprint and 30-second Accuracy Challenge games.
-- Adaptive, language-specific practice-level recommendations based on recent results.
-- WPM, net WPM, CPM, accuracy, errors, session history and progress dashboard.
-- Local named profiles with isolated SQLite practice history.
+- Language-specific adaptive practice-level recommendations.
+- Named local profiles with isolated history, a recent-speed chart and session dashboard.
+- CSV export and validated, size-limited JSON backup/restore.
 - Font scaling, high contrast, reduced motion, visible keyboard focus and optional sound feedback.
-- Custom practice passages up to 1,000 characters, CSV export and validated JSON backup/restore.
+- English QWERTY and Nepali Romanized/Traditional reference maps with base and Shift layers.
 
-The Nepali maps are reference transcriptions based on published Language Technology Kendra charts. The app does not replace the Windows Nepali input method; actual composition is handled by the selected OS keyboard. Physical keyboard/IME and AltGr verification remains open.
+## Local storage
 
-## Windows verification
+The Windows/pywebview application stores practice history in **SQLite**. The browser preview uses **localStorage** on the same device, with a temporary in-memory fallback if browser storage is unavailable. There is no account, cloud sync, analytics or telemetry. Clearing browser site data can delete browser-preview history, so download a backup regularly.
 
-GitHub Actions has successfully launched the actual Type-Mala UI in Edge WebView2 on a hosted Windows runner, run the test suites, built the PyInstaller application and compiled the Inno Setup installer. A clean physical Windows 10/11 installation, upgrade/uninstall and long-session acceptance test is still required.
+Backup restores add sessions to the profiles recorded in the file; they do not replace existing sessions. Only import a backup you trust.
 
-## Quick start from source
+## Run the browser preview
 
-On Windows 10/11 with Python 3.12+ and Node.js 20+: run `install.bat`, then `run.bat`. Run JavaScript tests with `npm test`; Python tests with `python -m pytest`.
+Node.js 20+ is required:
 
-## Progress backup
+```sh
+npm ci
+npm start
+```
 
-Use **Download backup** to export a versioned JSON file containing the active profile's practice sessions. Keep the file in a safe place. **Restore backup** restores sessions into the profile names recorded in that backup; it does not replace existing sessions. Only import a backup file you trust. Backup imports are size-limited and validated before being committed.
+The dependency-free preview server binds to `0.0.0.0` and prints its local port. It serves static files only; the application itself makes no runtime network calls.
 
-## Privacy and disclaimer
+## Run on Windows from source
 
-No accounts, ads, analytics, telemetry or runtime network calls are intended. Practice history is stored locally in SQLite. Results are practice indicators, not official certifications. Provided "as is", without warranty.
+On Windows 10/11 with Python 3.12+ and Node.js 20+, run `install.bat`, then `run.bat`. The desktop host uses pywebview and SQLite.
 
-## Release sign-off
+## Verification commands
 
-See [release gates](docs/RELEASE_GATES.md), [Nepali language review](docs/NEPALI_LANGUAGE_REVIEW.md), [code-signing setup](docs/CODE_SIGNING.md) and [GitHub issue #10](https://github.com/khemraj73-coder/Type-Mala/issues/10). A stable public release is pending independent Nepali review, physical Windows/IME and accessibility acceptance, and a trusted Authenticode certificate.
+```sh
+npm run check       # JavaScript syntax
+npm test            # Node engine/repository/locale tests
+npm run test:ui     # jsdom end-to-end UI smoke flows
+python -m pytest    # SQLite persistence tests
+python -m ruff check .
+npm audit
+```
+
+The jsdom dependency is used only for development tests; it is not packaged into the Windows application.
+
+## Windows installer
+
+The intended public download is the standalone **Type-Mala-Setup.exe** installer. Tag-triggered release automation builds and attaches it to GitHub Releases:
+
+**[Download Type-Mala for Windows (.exe)](https://github.com/khemraj73-coder/Type-Mala/releases/latest/download/Type-Mala-Setup.exe)**
+
+Check the Releases page for an actually published asset. Installer builds are unsigned unless a trusted Authenticode certificate is configured in Actions secrets; unsigned builds may show a SmartScreen warning.
+
+## Release status and privacy
+
+A stable public release still requires independent Nepali editorial review, physical Windows 10/11 and IME/AltGr verification, assistive-technology acceptance, clean install/upgrade/uninstall testing, and trusted code signing. See [progress](docs/PROGRESS.md) and [release gates](docs/RELEASE_GATES.md); code presence alone is not sign-off.
+
+No accounts, ads, analytics, telemetry or remote assets are intended. Practice results are local practice indicators, not official certifications. Provided "as is", without warranty.
 
 ## Contact
 

@@ -21,15 +21,20 @@ export function analyzePerformance(sessions = []) {
   };
 }
 
-export function scoreSprint({ correct = 0, incorrect = 0, elapsedSeconds = 60 } = {}) {
-  const total = Math.max(0, correct) + Math.max(0, incorrect);
-  const minutes = Math.max(1, elapsedSeconds) / 60;
+export function scoreSprint(options = {}) {
+  const { correct = 0, incorrect = 0, elapsedSeconds = 60 } =
+    options && typeof options === "object" ? options : {};
+  const safeCorrect = Number.isFinite(Number(correct)) ? Math.max(0, Number(correct)) : 0;
+  const safeIncorrect = Number.isFinite(Number(incorrect)) ? Math.max(0, Number(incorrect)) : 0;
+  const seconds = Number.isFinite(Number(elapsedSeconds)) ? Math.max(1, Number(elapsedSeconds)) : 60;
+  const total = safeCorrect + safeIncorrect;
+  const minutes = seconds / 60;
   return {
-    correct,
-    incorrect,
-    accuracy: total ? Number((correct / total * 100).toFixed(1)) : 100,
-    wpm: Number((Math.max(0, correct) / 5 / minutes).toFixed(1)),
-    score: Math.max(0, correct) * 10 - Math.max(0, incorrect) * 5
+    correct: safeCorrect,
+    incorrect: safeIncorrect,
+    accuracy: total ? Number((safeCorrect / total * 100).toFixed(1)) : 100,
+    wpm: Math.min(1000, Number((safeCorrect / 5 / minutes).toFixed(1))),
+    score: Math.max(0, safeCorrect * 10 - safeIncorrect * 5)
   };
 }
 

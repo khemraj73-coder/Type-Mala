@@ -1,22 +1,34 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Khemraj Bhattarai
+import { normalizeProfileName } from "./profiles.js";
 
 export const DEFAULT_PREFERENCES = Object.freeze({
   fontScale: 1,
   highContrast: false,
   reducedMotion: false,
   soundEnabled: false,
-  profile: "default"
+  profile: "default",
+  theme: "light",
+  uiLanguage: "ne"
 });
 
 export function normalizePreferences(value = {}) {
-  const scale = Number(value.fontScale);
+  const source = value && typeof value === "object" ? value : {};
+  const scale = Number(source.fontScale);
+  let profile = "default";
+  try {
+    profile = normalizeProfileName(source.profile ?? "default");
+  } catch {
+    // Malformed or overlong persisted names fall back without blocking startup.
+  }
   return {
     fontScale: Number.isFinite(scale) ? Math.min(1.6, Math.max(0.85, scale)) : 1,
-    highContrast: value.highContrast === true,
-    reducedMotion: value.reducedMotion === true,
-    soundEnabled: value.soundEnabled === true,
-    profile: typeof value.profile === "string" && value.profile.trim() ? value.profile.trim().slice(0, 40) : "default"
+    highContrast: source.highContrast === true,
+    reducedMotion: source.reducedMotion === true,
+    soundEnabled: source.soundEnabled === true,
+    profile,
+    theme: ["light", "dark", "system"].includes(source.theme) ? source.theme : "light",
+    uiLanguage: ["en", "ne"].includes(source.uiLanguage) ? source.uiLanguage : "ne"
   };
 }
 
@@ -30,7 +42,11 @@ export function loadPreferences(storage) {
 
 export function savePreferences(storage, preferences) {
   const normalized = normalizePreferences(preferences);
-  try { storage?.setItem("type-mala-preferences", JSON.stringify(normalized)); } catch { /* storage may be disabled */ }
+  try {
+    storage?.setItem("type-mala-preferences", JSON.stringify(normalized));
+  } catch {
+    // The in-memory value still works when storage is disabled or full.
+  }
   return normalized;
 }
 

@@ -1,41 +1,41 @@
-# Type-Mala delivery report — 2026-12-13
+# Type-Mala delivery report — 2026-12-18
 
 ## Delivery status
-Type-Mala has advanced into a more functional development prototype, but it is **not** a finished, validated or distributable Windows product. No phase is fully signed off.
+The current patch completes a functional local development-preview vertical slice. It is **not** a validated stable v1.0 or signed distributable release. External acceptance gates remain explicitly open in `docs/PROGRESS.md` and `docs/RELEASE_GATES.md`.
 
 Repository: https://github.com/khemraj73-coder/Type-Mala
 
-## Implemented
-- Bilingual English/Nepali practice UI, 40 draft lessons per language (all unverified), an eight-level lesson selector and validated user-supplied custom passages up to 1,000 characters.
-- Unicode grapheme segmentation, live correct/wrong feedback and blind reference mode.
-- Continue, stop-on-error and no-backspace input modes; these still require full user acceptance testing.
-- Gross/net WPM, CPM, accuracy, error count and exact-match completion metrics.
-- SQLite session persistence, history summary, CSV export and delete-history confirmation.
-- Versioned JSON backup and restore with bounded input size, session-count limit, field validation and transaction rollback on invalid imports.
-- Starter layout data, Python pywebview host, packaging launcher, documentation and CI workflow.
+## Implemented in this patch
+- Responsive bilingual UI with practice, progress, games and settings views.
+- Eight-level lessons, custom text, four practice modes and grapheme-aware feedback.
+- Live metrics, exact completion detection, automatic completion save and manual attempt save.
+- Speed Sprint and Accuracy Challenge with saved results.
+- Adaptive recommendations, named profiles, isolated history and a recent-speed dashboard.
+- Desktop SQLite and browser localStorage repositories with a shared asynchronous facade.
+- CSV export and validated, atomic JSON backup/restore/delete flows.
+- Light/dark/system themes, font scaling, high contrast, reduced motion, sound and keyboard references.
+- Dependency-free static preview server and repeatable development UI smoke tests.
 
-## Verification evidence
-- GitHub Actions run #58 on commit 01e4178 passed: dependency installation, 15 JavaScript tests, 4 Python tests and Ruff lint.
-- GitHub Actions run #71 passed on commit 40ac8f1 with 17 JavaScript tests, 8 Python tests and Ruff lint. Run #81 passed on commit c417023 with UI node --check, 17 JavaScript tests, 8 Python tests and Ruff lint. The latest curriculum navigation and extra-grapheme feedback changes were committed after run #81; fresh CI remains pending.
-- No Windows GUI launch, WebView2 verification, PyInstaller build, installer build, accessibility audit or performance benchmark has been performed.
+## Verification actually run locally
+- JavaScript syntax checks passed on Node.js 22.22.3.
+- **55/55 JavaScript tests passed.**
+- jsdom UI smoke passed for practice, auto-save, custom lessons, modes, profiles, dashboard, games, CSV/backup/restore/delete, themes, languages and static accessibility structure.
+- **14/14 Python tests passed** on Python 3.11.2; Python 3.12+ target validation was not performed locally.
+- Ruff passed and npm audit reported **0 vulnerabilities**.
+- Static preview HTTP smoke returned expected 200/404 responses and accepted a preview Host header.
 
 ## Remaining release blockers
-- Full Nepali physical layouts, shift/AltGr layers and independently verified layout test vectors.
-- Native Nepali editorial review of all 40 Nepali lessons.
-- Adaptive practice, spaced repetition, games and custom text.
-- Profiles, classroom/kiosk support and certificates.
-- Accessibility audit, keyboard-only navigation, screen-reader checks, full localization, themes and sound controls.
-- Windows 10/11 clean-machine startup, WebView2 runtime handling, installation smoke test and signed release. CI now builds the Windows application folder and installer successfully, but the packaged application has not yet been launched on a clean machine.
-- Dependency, licence, privacy, security and performance audits.
-- Successful CI on the latest commit.
+- Independent fluent Nepali review of lessons and interface copy.
+- Physical Windows 10/11, WebView2, keyboard, IME, AltGr and dead-key acceptance.
+- Screen-reader and manual accessibility acceptance.
+- Clean-machine install, upgrade, uninstall and long-session testing.
+- Trusted Authenticode signing and signed-installer verification.
+- Stable tagged release publication.
+
+No physical Windows, real IME, assistive-technology or clean-installer test is claimed for this patch.
 
 ## Local commands
-- JavaScript tests: `npm test`
-- Install Python dependencies: `python -m pip install -e ".[dev]"`
-- Python tests: `python -m pytest`
-- Lint: `python -m ruff check .`
-- Run: `run.bat`
-- Build: `build.bat` (preliminary; not yet validated on Windows)
-
-## Human review required
-A native Nepali reviewer must review spelling, punctuation, progression and all lesson content. A keyboard specialist/user must verify every physical-key mapping on supported Windows keyboard layouts. The Type-Mala name/trademark, PyPI availability, classroom data responsibilities, content licence and dependency notices also need review before public distribution.
+- Preview: `npm ci && npm start`
+- JavaScript: `npm run check && npm test && npm run test:ui`
+- Python: `python -m pytest && python -m ruff check .`
+- Windows source run: `install.bat`, then `run.bat`

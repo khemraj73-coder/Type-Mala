@@ -1,1 +1,21 @@
-{"name":"type-mala","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node --test tests/js/akshara.test.js tests/js/curriculum.test.js tests/js/metrics.test.js tests/js/practice.test.js tests/js/progress.test.js tests/js/adaptive.test.js tests/js/preferences.test.js tests/js/layout.test.js"}}
+{
+  "name": "type-mala",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline-first English and Nepali typing tutor",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "dev": "node scripts/serve.mjs",
+    "check": "node --check web/src/ui/app.js && node --check scripts/serve.mjs && node --check tests/ui/app.smoke.mjs",
+    "test": "node --test tests/js/akshara.test.js tests/js/curriculum.test.js tests/js/metrics.test.js tests/js/practice.test.js tests/js/progress.test.js tests/js/adaptive.test.js tests/js/preferences.test.js tests/js/layout.test.js tests/js/profiles.test.js tests/js/repository.test.js tests/js/locales.test.js",
+    "test:ui": "node tests/ui/app.smoke.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
