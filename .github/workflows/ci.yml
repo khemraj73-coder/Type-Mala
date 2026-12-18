@@ -37,6 +37,7 @@ jobs:
       - run: python -m pytest
       - run: python -m ruff check .
       - name: Launch and close an actual Edge WebView2 window
+        timeout-minutes: 3
         run: python scripts/windows_webview_smoke.py
       - run: python -m PyInstaller --noconfirm --clean --windowed --name Type-Mala --paths src --collect-all webview --add-data "web;web" launcher.py
       - uses: actions/upload-artifact@v7
