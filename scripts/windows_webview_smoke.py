@@ -22,6 +22,7 @@ window = webview.create_window(
     min_size=(720, 600),
 )
 errors = []
+state = {"ready": False}
 load_timer = None
 
 
@@ -53,6 +54,7 @@ def verify_when_ready(attempt=0):
         elif ready is not True:
             problem = RuntimeError("Type-Mala controller or lesson view did not initialize")
         else:
+            state["ready"] = True
             schedule(destroy_window, 6)
             return
     except Exception as exc:  # noqa: BLE001 - retry renderer/JS failures, then report the last one.
@@ -84,6 +86,8 @@ finally:
     if load_timer is not None:
         load_timer.cancel()
 
+if not state["ready"] and not errors:
+    errors.append(RuntimeError("WebView2 event loop exited before the UI became ready"))
 if errors:
     raise RuntimeError("WebView2 smoke test failed") from errors[0]
-print("WebView2 smoke passed: title, controller readiness and five rendered lessons")
+print("WebView2 smoke passed: title, controller readiness, targets and five lesson options")

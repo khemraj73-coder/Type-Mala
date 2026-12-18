@@ -35,6 +35,9 @@ jobs:
           npm run test:ui
           python -m pytest
           python -m ruff check .
+      - name: Launch and close an actual Edge WebView2 window
+        timeout-minutes: 3
+        run: python scripts/windows_webview_smoke.py
       - name: Build Windows application
         run: python -m PyInstaller --noconfirm --clean --windowed --name Type-Mala --paths src --collect-all webview --add-data "web;web" launcher.py
       - name: Build direct-download installer
