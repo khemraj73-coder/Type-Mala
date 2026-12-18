@@ -50,15 +50,13 @@ python -m ruff check .
 npm audit
 ```
 
-The jsdom dependency is used only for development tests; it is not packaged into the Windows application.
+The jsdom dependency is used only for development tests; it is not packaged into the Windows application. Hosted [CI run 50256436022](https://github.com/khemraj73-coder/Type-Mala/actions/runs/50256436022) passed on Ubuntu and Windows, including an Edge WebView2 launch/readiness smoke, PyInstaller and Inno Setup. This is not physical-device, IME, accessibility or clean-install acceptance; see [current evidence](docs/PROGRESS.md).
 
 ## Windows installer
 
-The intended public download is the standalone **Type-Mala-Setup.exe** installer. Tag-triggered release automation builds and attaches it to GitHub Releases:
+The intended public download is the standalone **Type-Mala-Setup.exe** installer. Tag-triggered release automation is prepared to build it, run the bounded WebView2 smoke and attach it to GitHub Releases. **No tag or public installer release has been published yet**, so there is currently no valid `releases/latest` download link.
 
-**[Download Type-Mala for Windows (.exe)](https://github.com/khemraj73-coder/Type-Mala/releases/latest/download/Type-Mala-Setup.exe)**
-
-Check the Releases page for an actually published asset. Installer builds are unsigned unless a trusted Authenticode certificate is configured in Actions secrets; unsigned builds may show a SmartScreen warning.
+Current CI uploads unsigned workflow artifacts; their binary download/integrity and clean-device installation have not been verified. Installer builds are unsigned unless a trusted Authenticode certificate is configured in Actions secrets; unsigned builds may show a SmartScreen warning. Check the Releases page only after a release explicitly announces a tested asset.
 
 ## Release status and privacy
 

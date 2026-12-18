@@ -6,4 +6,4 @@ Browser ES modules own the views, typing engine, games and preferences. The appl
 
 Python/pywebview owns the desktop window and local SQLite persistence. `scripts/serve.mjs` is a development-only static server for browser preview; it is not a runtime dependency of the packaged application.
 
-Node's built-in test runner covers the JavaScript engines and repositories. A development-only jsdom smoke test exercises the actual DOM controller and UI flows. pytest covers Python persistence, and Ruff covers Python lint. Real WebView2, physical IME and assistive-technology acceptance remain separate release gates.
+Node's built-in test runner covers the JavaScript engines and repositories. A development-only jsdom smoke test exercises the actual DOM controller and UI flows. pytest covers Python persistence, and Ruff covers Python lint. Hosted Windows CI also launches the real UI in Edge WebView2 and checks controller readiness, rendered targets and lesson options with bounded retries/timeouts. That hosted smoke does not replace physical IME, Devanagari rendering, real-browser matrix or assistive-technology acceptance, which remain separate release gates.

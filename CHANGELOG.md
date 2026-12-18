@@ -9,8 +9,11 @@
 - Added light/dark/system themes, interface locales, keyboard references and contrast/focus improvements.
 - Fixed extra-grapheme double counting, impossible paste-rate save failures and malformed-profile handling.
 - Added a static preview server, 55 JavaScript tests, repeatable jsdom UI smoke coverage and 14 Python tests.
-- Strengthened the Windows WebView2 smoke check to require controller readiness and rendered lessons.
-- Updated CI and project documentation. External language, hardware, accessibility and signing gates remain open.
+- Strengthened the Windows WebView2 smoke check to require controller readiness, rendered targets and five lesson options.
+- Added bounded readiness retries, watchdog/step timeouts and fail-closed handling to WebView2 smoke runs in CI and tagged release builds.
+- Updated CI to checkout/setup-python/setup-node/upload-artifact v7 and softprops/action-gh-release v3.
+- Verified hosted [CI run 50256436022](https://github.com/khemraj73-coder/Type-Mala/actions/runs/50256436022): Ubuntu and Windows passed, including WebView2, PyInstaller and Inno Setup. Artifact download failed with `EOF`; no binary/hash/signature verification is claimed.
+- Updated CI and project documentation. External language, physical hardware, accessibility, clean-install and signing gates remain open.
 
 ## 0.1.0 — 2026-12-13
 - Initialized repository and maintainer protocol.
