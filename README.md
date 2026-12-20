@@ -2,11 +2,11 @@
 
 Created and maintained by **Khemraj Bhattarai**.
 
-An offline-first Windows typing tutor for English and Nepali (Devanagari). This is an early development preview (v0.1.0), not a complete v1.0 product. All 40 Nepali lessons and 40 English lessons remain draft content pending independent language review. Keyboard maps are provided as learning references but are not yet certified against physical Windows keyboard input.
+An offline-first Windows typing tutor for English and Nepali (Devanagari). This is an early development preview (v0.2.0), not a complete v1.0 product. All 40 Nepali lessons and 40 English lessons remain draft content pending independent language review. Keyboard maps are provided as learning references but are not yet certified against physical Windows keyboard input.
 
 ## Download for Windows
 
-The intended public download is the standalone **Type-Mala-Setup.exe** installer (not a ZIP archive). Once a version tag such as `v0.1.0` is published, download the EXE directly from:
+The intended public download is the standalone **Type-Mala-Setup.exe** installer (not a ZIP archive). Once a version tag such as `v0.2.0` is published, download the EXE directly from:
 
 **[Download Type-Mala for Windows (.exe)](https://github.com/khemraj73-coder/Type-Mala/releases/latest/download/Type-Mala-Setup.exe)**
 

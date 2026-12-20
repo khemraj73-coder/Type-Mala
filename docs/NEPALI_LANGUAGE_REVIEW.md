@@ -23,5 +23,6 @@ The app now includes base and Shift key maps for the published Nepali Unicode Ro
 
 ## Reference material used for the draft key map
 - Language Technology Kendra, Nepali Unicode keyboard layouts: https://ltk.org.np/keyboard_layouts.php
-- Romanized QWERTY chart: https://ltk.org.np/css/images/Romanized.png\n- Traditional QWERTY chart: https://ltk.org.np/css/images/Traditional.png
+- Romanized QWERTY chart: https://ltk.org.np/css/images/Romanized.png
+- Traditional QWERTY chart: https://ltk.org.np/css/images/Traditional.png
 - The source distinguishes Romanized and Traditional layouts and describes Romanized input as semi-phonetic. The current key map is a transcription of the published chart for learning/reference; it is not a replacement for the Windows Nepali input method and remains unverified on physical hardware.

@@ -102,8 +102,10 @@ $("typing").addEventListener("input",event=>{
   }
  }
  if(!started)started=performance.now();
+ const previous=previousTyped,priorErrors=errors;
  previousTyped=current;lockedLength=current.length;
  errors=countErrors(lesson().text,current);
+ if(preferences.soundEnabled&&current.length>previous.length)playFeedbackTone(true,errors>priorErrors?"error":"correct");
  render();
 });
 $("typing").addEventListener("compositionend",()=>$("typing").dispatchEvent(new Event("input",{bubbles:true})));
@@ -114,7 +116,7 @@ $("finish").addEventListener("click",async()=>{
  const m=calculateMetrics({typed:$("typing").value,expected:lesson().text,startedAt:started,errors});
  try{
   await api().save_session({lesson_id:lesson().id,language:$("language").value,typed:$("typing").value,wpm:m.grossWpm,accuracy:m.accuracy,errors:m.errors,profile:preferences.profile});
-  finished=true;$("hint").textContent="अभ्यास सुरक्षित भयो।";$("saved").textContent="Saved sessions: "+await api().session_count(preferences.profile);await refreshHistory();
+  finished=true;$("hint").textContent="अभ्यास सुरक्षित भयो।";if(preferences.soundEnabled)playFeedbackTone(true,"complete");$("saved").textContent="Saved sessions: "+await api().session_count(preferences.profile);await refreshHistory();
  }catch{$("hint").textContent="नतिजा सुरक्षित गर्न सकिएन।";}
 });
 $("export").addEventListener("click",async()=>{

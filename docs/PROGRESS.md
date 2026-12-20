@@ -1,5 +1,5 @@
 # Project progress
-Last updated: 2026-12-13
+Last updated: 2026-12-20
 
 ## Current status
 Type-Mala is an expanded development preview, not yet a stable production release. Code and CI milestones are tracked separately from external review, hardware acceptance, signing and public-release gates.
@@ -22,7 +22,8 @@ Type-Mala is an expanded development preview, not yet a stable production releas
 ## Verification evidence
 - GitHub Actions run #205 on the feature branch passed JavaScript syntax checks, JavaScript tests, Python tests, Ruff, the actual Edge WebView2 UI smoke test, PyInstaller packaging, Inno Setup compilation and both artifact uploads.
 - The PR was merged to `main` as commit `53ad0b23a801e9d566f6218744554f2d97a11bd6`.
-- Post-merge main CI run #207 passed Ubuntu tests; Windows repeat packaging was still running at the time of this update.
+- Latest main CI run #209 (run ID `49036781664`) succeeded on commit `549b651bde2d1ea6e51fa75649797363ae98774d`, including both the Ubuntu test job and the Windows job (tests, Edge WebView2 UI smoke test, PyInstaller packaging, Inno Setup compilation and artifact uploads).
+- Local Windows verification on 2026-12-20 (Python 3.12.10, Node v26.13.0): `pip install -e ".[dev]"` succeeded; `python -m pytest` passed 11 tests; `npm test` passed 32 tests; `python -m ruff check .` and `node --check web/src/ui/app.js` passed.
 - CI installer artifact from run #205: SHA-256 `6152800e1b0c3c7e254e6a9aa45fa74aeaca12f07a7e7233c8b5284266dab5dc`. It is an unsigned CI preview artifact, not a signed stable release.
 
 ## Learning, profiles and accessibility

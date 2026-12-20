@@ -5,4 +5,3 @@ if errorlevel 1 exit /b 1
 .venv\Scripts\python.exe -m pip install --upgrade pip
 .venv\Scripts\python.exe -m pip install -e ".[dev]"
 if errorlevel 1 exit /b 1
-npm install

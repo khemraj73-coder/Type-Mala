@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "Please cite Type-Mala if it supports your work."
 title: "Type-Mala"
-version: 0.1.0
-date-released: 2026-12-13
+version: 0.2.0
+date-released: 2026-12-20
 authors:
   - family-names: Bhattarai
     given-names: Khemraj

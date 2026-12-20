@@ -21,7 +21,6 @@ Read `docs/PROGRESS.md`, then `docs/DECISIONS.md` and the relevant phase prompt.
 - `python -m ruff check .`: lint.
 - `run.bat`: preview app.
 - `build.bat`: PyInstaller build.
-- `python tools/verify_content.py`: list/mark content review status.
 
 ## Autonomous run protocol
 Work phases 1–11 in order. If resuming, read progress and start at the first incomplete phase. At each phase gate, run the full available test suite, fix failures, update PROGRESS.md, CHANGELOG.md and DECISIONS.md, commit, and tag phase-N-done. Keep run.bat usable. Record blockers and evidence; never fake success.
