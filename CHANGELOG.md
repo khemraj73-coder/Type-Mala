@@ -7,7 +7,7 @@
 - KRB branding: logo in header, About card with "KRB · Khemraj Bhattarai" and contact, installer publisher and app metadata.
 - Bundled Noto Sans Devanagari (OFL) so Nepali text renders correctly on Linux, Android, iOS and the web.
 - Faster typing: the practice passage reuses its DOM nodes on each keystroke instead of rebuilding them (from PR #12).
-- Fixes: "Save result", history, export and backup no longer silently do nothing outside the Python desktop app; profile list no longer reads storage directly when it is blocked.
+- Fixes: very fast or very short sessions failed to save (WPM above the 1,000 limit); now capped. "Save result", history, export and backup no longer silently do nothing outside the Python desktop app; profile list no longer reads storage directly when it is blocked.
 
 ## 0.2.0 — 2026-12-20
 - Added the full learning suite: 40 English and 40 Nepali draft lessons across eight levels, akshara-aware live feedback, Continue / Stop-on-error / Blind / No-backspace modes and custom passages up to 1,000 characters.
