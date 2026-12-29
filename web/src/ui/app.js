@@ -130,7 +130,7 @@ $("finish").addEventListener("click",async()=>{
  if(!api()){$("hint").textContent="यो ब्राउजरमा स्थानीय भण्डारण बन्द छ।";return;}
  const m=calculateMetrics({typed:$("typing").value,expected:lesson().text,startedAt:started,errors});
  try{
-  await api().save_session({lesson_id:lesson().id,language:$("language").value,typed:$("typing").value,wpm:m.grossWpm,accuracy:m.accuracy,errors:m.errors,profile:preferences.profile});
+  await api().save_session({lesson_id:lesson().id,language:$("language").value,typed:$("typing").value,wpm:Math.min(1000,m.grossWpm),accuracy:m.accuracy,errors:m.errors,profile:preferences.profile});
   finished=true;$("hint").textContent="अभ्यास सुरक्षित भयो।";if(preferences.soundEnabled)playFeedbackTone(true,"complete");$("saved").textContent="Saved sessions: "+await api().session_count(preferences.profile);await refreshHistory();
  }catch{$("hint").textContent="नतिजा सुरक्षित गर्न सकिएन।";}
 });
@@ -229,7 +229,7 @@ async function finishGame(){
  $("game-result").textContent="Score "+result.score+" · "+result.wpm+" WPM · "+result.accuracy+"% accuracy";
  if(api()&&gameCorrect+gameIncorrect>0){
   try{
-   await api().save_session({lesson_id:"typing-sprint",language:$("language").value,typed:$("game-input").value,wpm:result.wpm,accuracy:result.accuracy,errors:gameIncorrect,profile:preferences.profile});
+   await api().save_session({lesson_id:"typing-sprint",language:$("language").value,typed:$("game-input").value,wpm:Math.min(1000,result.wpm),accuracy:result.accuracy,errors:gameIncorrect,profile:preferences.profile});
    await refreshHistory();
   }catch{$("game-result").textContent+=" · नतिजा सुरक्षित भएन";}
  }

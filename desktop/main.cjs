@@ -44,11 +44,15 @@ function runSmoke(win) {
       await new Promise(resolve => setTimeout(resolve, 1500));
       const result = await win.webContents.executeJavaScript(`(async () => {
         const t = document.getElementById("typing");
-        t.value = [...document.querySelectorAll("#target .unit")].slice(0, 4).map(s => s.textContent).join("");
-        t.dispatchEvent(new Event("input", { bubbles: true }));
+        const units = [...document.querySelectorAll("#target .unit")].slice(0, 4).map(s => s.textContent);
+        for (let i = 1; i <= units.length; i++) {
+          t.value = units.slice(0, i).join("");
+          t.dispatchEvent(new Event("input", { bubbles: true }));
+          await new Promise(r => setTimeout(r, 400));
+        }
         document.getElementById("finish").click();
-        await new Promise(r => setTimeout(r, 600));
-        return { title: document.title, total: document.getElementById("total").textContent,
+        await new Promise(r => setTimeout(r, 800));
+        return { hint: document.getElementById("hint").textContent, title: document.title, total: document.getElementById("total").textContent,
           mala: document.getElementById("mala").getAttribute("aria-valuenow"), version: document.getElementById("app-version").textContent };
       })()`);
       console.log("SMOKE", JSON.stringify(result), "errors:", JSON.stringify(errors));
