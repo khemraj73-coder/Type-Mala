@@ -1,5 +1,23 @@
 # Project progress
-Last updated: 2026-12-20
+Last updated: 2026-12-29 (v0.3.0)
+
+## Platform status (पूर्ण / आंशिक / छैन)
+| Platform | Status | Package | Notes |
+|---|---|---|---|
+| Windows | पूर्ण (CI smoke) | Electron installer + portable; Python/WebView2 installer | Unsigned |
+| macOS | पूर्ण (CI smoke) | dmg + zip (x64, arm64) | Unsigned: right-click → Open |
+| Linux | पूर्ण (CI smoke under Xvfb) | AppImage + deb (x64) | |
+| Web | आंशिक | Offline PWA zip | Hosted link needs GitHub Pages enabled by owner (Settings → Pages → GitHub Actions) |
+| Android | आंशिक | Debug APK (Capacitor) | Builds in CI; not yet tested on a physical phone; hardware keyboard/IME behaviour unverified |
+| iOS | आंशिक | Unsigned IPA (Capacitor) | Needs sideloading; not device-tested |
+
+All builds share `web/` and save progress on the device (Python build: SQLite; others: local-store.js).
+
+## Next step (अर्को कदम)
+1. Add a Pages workflow (manual) + document enabling Pages; add a Playwright browser test job in CI (420x860 + desktop) for the web UI.
+2. Touch-friendly practice on Android/iOS: on-screen Nepali keyboard input mode (tap keys) so phones without a Nepali IME are fully functional.
+3. Daily streak + per-key weak-letter heatmap on the 3D keyboard; Android adaptive icon check on device screenshots.
+4. Bilingual UI toggle (नेपाली/English labels) — no new languages.
 
 ## Current status
 Type-Mala is an expanded development preview, not yet a stable production release. Code and CI milestones are tracked separately from external review, hardware acceptance, signing and public-release gates.

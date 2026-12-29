@@ -15,7 +15,7 @@ def main():
         page = Path(getattr(sys, "_MEIPASS", root)) / "web" / "index.html"
     webview.create_window(
         "Type-Mala · टाइप-माला",
-        page.as_uri(),
+        page.as_uri() + "?host=pywebview",
         js_api=Api(),
         width=1080,
         height=800,

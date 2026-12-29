@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Khemraj Bhattarai
 import {tokenizeAksharas,compareUnits,countErrors} from "../engine/akshara.js";
+import {createTargetRenderer} from "./target-renderer.js";
 import {calculateMetrics} from "../engine/metrics.js";
 import {summarizeSessions} from "../engine/progress.js";
 import {lessons} from "../content/lessons.js";
@@ -8,8 +9,13 @@ import {createCustomLesson} from "../engine/practice.js";
 import {analyzePerformance,scoreSprint,buildDashboard} from "../engine/adaptive.js";
 import {loadPreferences,savePreferences,playFeedbackTone} from "../engine/preferences.js";
 import {layouts,layoutCoverage} from "../engine/layout.js";
+import {LocalStore} from "../engine/local-store.js";
+import {malaProgress} from "../engine/mala.js";
+import {enableDepth} from "./depth.js";
+import {APP_VERSION} from "../version.js";
 const $=id=>document.getElementById(id);
 const packs=lessons;
+const renderTarget=createTargetRenderer(document,$("target"));
 const preferenceStorage=(()=>{try{return window.localStorage;}catch{return null;}})();
 let preferences=loadPreferences(preferenceStorage),gameTimer=null,gameCorrect=0,gameIncorrect=0,gameStartedAt=0,adaptiveLevel=1;
 let started=null,errors=0,lockedLength=0,finished=false,previousTyped="",visibleLessons=[];
@@ -17,15 +23,21 @@ let customLesson=null;
 const lesson=()=>customLesson||visibleLessons[Number($("lesson").value)||0];
 function render(){
  const l=lesson(),states=compareUnits(l.text,$("typing").value),blind=$("mode").value==="blind";
- $("target").replaceChildren();
- for(let i=0;i<states.length;i++){
-  const span=document.createElement("span");span.className="unit";
-  if(!blind){if(states[i].status==="correct")span.classList.add("done");if(states[i].status==="wrong")span.classList.add("wrong");if(i===tokenizeAksharas($("typing").value).length)span.classList.add("current");}
-  span.textContent=blind?"•":states[i].unit;$("target").append(span);
- }
+ const firstPending=states.findIndex(state=>state.status==="pending");
+ const typedUnitCount=firstPending===-1?states.length:firstPending;
+ renderTarget(l.text,states,typedUnitCount,blind);
+ renderMala(blind?[]:states);
  const m=started?calculateMetrics({typed:$("typing").value,expected:l.text,startedAt:started,errors}):{grossWpm:0,accuracy:100};
  $("wpm").textContent=Math.round(m.grossWpm);$("accuracy").textContent=Math.round(m.accuracy)+"%";
  $("title").textContent=l.title;$("badge").textContent=l.verified?"PREVIEW":"PREVIEW · UNVERIFIED";
+}
+const BEADS=12;
+function renderMala(states){
+ const host=$("mala");
+ if(host.children.length!==BEADS){host.replaceChildren();for(let i=0;i<BEADS;i++){const b=document.createElement("span");b.className="bead";host.append(b);}}
+ const p=malaProgress(states,BEADS);
+ [...host.children].forEach((bead,i)=>{bead.classList.toggle("on",i<p.lit);bead.classList.toggle("sun",p.complete&&(i===0||i===BEADS-1));});
+ host.setAttribute("aria-valuenow",String(p.percent));
 }
 function populateLessons(){
  const lang=$("language").value,level=Number($("level").value)||1;
@@ -50,7 +62,10 @@ function load(){
  });
  populateLessons();resetPractice();
 }
-function api(){return window.pywebview?.api;}
+// Desktop Python build uses the SQLite bridge; Web, Electron, Android and iOS use the on-device LocalStore.
+const pythonHost=new URLSearchParams(location.search).get("host")==="pywebview";
+const localStore=preferenceStorage?new LocalStore(preferenceStorage):null;
+function api(){return pythonHost?window.pywebview?.api:localStore;}
 async function refreshHistory(){
  if(!api())return;
  try{
@@ -112,10 +127,10 @@ $("typing").addEventListener("compositionend",()=>$("typing").dispatchEvent(new 
 $("reset").addEventListener("click",load);
 $("finish").addEventListener("click",async()=>{
  if(!started){$("hint").textContent="पहिले टाइप गर्नुहोस्।";return;}
- if(!api()){$("hint").textContent="डेस्कटप भण्डारण सुरु भएको छैन।";return;}
+ if(!api()){$("hint").textContent="यो ब्राउजरमा स्थानीय भण्डारण बन्द छ।";return;}
  const m=calculateMetrics({typed:$("typing").value,expected:lesson().text,startedAt:started,errors});
  try{
-  await api().save_session({lesson_id:lesson().id,language:$("language").value,typed:$("typing").value,wpm:m.grossWpm,accuracy:m.accuracy,errors:m.errors,profile:preferences.profile});
+  await api().save_session({lesson_id:lesson().id,language:$("language").value,typed:$("typing").value,wpm:Math.min(1000,m.grossWpm),accuracy:m.accuracy,errors:m.errors,profile:preferences.profile});
   finished=true;$("hint").textContent="अभ्यास सुरक्षित भयो।";if(preferences.soundEnabled)playFeedbackTone(true,"complete");$("saved").textContent="Saved sessions: "+await api().session_count(preferences.profile);await refreshHistory();
  }catch{$("hint").textContent="नतिजा सुरक्षित गर्न सकिएन।";}
 });
@@ -180,7 +195,7 @@ $("save-profile").addEventListener("click",()=>{
  if(![...$("active-profile").options].some(o=>o.value===name)){const o=document.createElement("option");o.value=name;o.textContent=name;$("active-profile").append(o);}
  $("active-profile").value=name;$("new-profile").value="";updatePreferences({profile:name});refreshHistory();
 });
-try{for(const name of JSON.parse(localStorage.getItem("type-mala-profiles")||'["default"]')){
+try{for(const name of JSON.parse(preferenceStorage?.getItem("type-mala-profiles")||'["default"]')){
  if(![...$("active-profile").options].some(o=>o.value===name)){const o=document.createElement("option");o.value=name;o.textContent=name;$("active-profile").append(o);}
 }}catch{}
 function updateLayoutInfo(){
@@ -214,7 +229,7 @@ async function finishGame(){
  $("game-result").textContent="Score "+result.score+" · "+result.wpm+" WPM · "+result.accuracy+"% accuracy";
  if(api()&&gameCorrect+gameIncorrect>0){
   try{
-   await api().save_session({lesson_id:"typing-sprint",language:$("language").value,typed:$("game-input").value,wpm:result.wpm,accuracy:result.accuracy,errors:gameIncorrect,profile:preferences.profile});
+   await api().save_session({lesson_id:"typing-sprint",language:$("language").value,typed:$("game-input").value,wpm:Math.min(1000,result.wpm),accuracy:result.accuracy,errors:gameIncorrect,profile:preferences.profile});
    await refreshHistory();
   }catch{$("game-result").textContent+=" · नतिजा सुरक्षित भएन";}
  }
@@ -238,5 +253,10 @@ $("game-input").addEventListener("input",()=>{
 $("game-stop").addEventListener("click",finishGame);
 $("use-adaptive-level").addEventListener("click",()=>{$("level").value=String(adaptiveLevel);populateLessons();resetPractice();$("hint").textContent="तपाईंको अभ्यासअनुसार सिफारिस गरिएको तह "+adaptiveLevel+" चयन गरियो।";});
 load();applyPreferences();updateLayoutInfo();
+$("app-version").textContent="v"+APP_VERSION;
+enableDepth(document,()=>preferences.reducedMotion||preferences.highContrast);
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&!window.Capacitor&&!pythonHost){
+ navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
+}
 if(api()) refreshHistory();
 window.addEventListener("pywebviewready",refreshHistory);

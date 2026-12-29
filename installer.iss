@@ -1,12 +1,12 @@
 ; SPDX-License-Identifier: MIT
 ; Copyright (c) 2026 Khemraj Bhattarai
-#define AppVersion "0.2.0"
+#define AppVersion "0.3.0"
 
 [Setup]
 AppId={{C9D58B3E-8C41-4E79-8C6F-6E0B9C6A3E21}
 AppName=Type-Mala
 AppVersion={#AppVersion}
-AppPublisher=Khemraj Bhattarai
+AppPublisher=KRB · Khemraj Bhattarai
 AppPublisherURL=https://github.com/khemraj73-coder/Type-Mala
 DefaultDirName={autopf}\Type-Mala
 DefaultGroupName=Type-Mala
@@ -16,6 +16,7 @@ OutputBaseFilename=Type-Mala-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=assets\icon\icon.ico
 PrivilegesRequired=lowest
 ArchitecturesInstallIn64BitMode=x64
 

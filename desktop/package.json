@@ -1,0 +1,114 @@
+{
+  "name": "type-mala-desktop",
+  "productName": "Type-Mala",
+  "version": "0.3.0",
+  "description": "Type-Mala (टाइप-माला): offline Nepali and English typing tutor by KRB · Khemraj Bhattarai",
+  "main": "main.cjs",
+  "author": "Khemraj Bhattarai <Khemraj73@gmail.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/khemraj73-coder/Type-Mala",
+  "private": true,
+  "scripts": {
+    "prepare-web": "node -e \"const fs=require('fs');fs.rmSync('web',{recursive:true,force:true});fs.cpSync('../web','web',{recursive:true});fs.mkdirSync('build',{recursive:true});for(const f of ['icon.png','icon.ico','icon.icns'])fs.copyFileSync('../assets/icon/'+f,'build/'+f)\"",
+    "start": "npm run prepare-web && electron .",
+    "dist:win": "npm run prepare-web && electron-builder --win --publish never",
+    "dist:mac": "npm run prepare-web && electron-builder --mac --publish never",
+    "dist:linux": "npm run prepare-web && electron-builder --linux --publish never",
+    "smoke": "npm run prepare-web && electron . --smoke"
+  },
+  "devDependencies": {
+    "electron": "35.7.5",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "np.khemraj.typemala",
+    "productName": "Type-Mala",
+    "copyright": "© 2026 KRB · Khemraj Bhattarai",
+    "files": [
+      "main.cjs",
+      "web/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Type-Mala",
+      "artifactName": "Type-Mala-Desktop-Setup-${version}-x64.${ext}"
+    },
+    "portable": {
+      "artifactName": "Type-Mala-${version}-windows-portable-x64.${ext}"
+    },
+    "mac": {
+      "icon": "build/icon.icns",
+      "category": "public.app-category.education",
+      "identity": null,
+      "hardenedRuntime": false,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "artifactName": "Type-Mala-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Education",
+      "executableName": "type-mala",
+      "maintainer": "Khemraj Bhattarai <Khemraj73@gmail.com>",
+      "vendor": "KRB · Khemraj Bhattarai",
+      "synopsis": "Offline Nepali and English typing tutor (KRB)",
+      "description": "Type-Mala: offline Nepali and English typing tutor with lessons, games and local progress. No ads, accounts or tracking.",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Type-Mala-${version}-linux-${arch}.${ext}"
+    },
+    "asar": false
+  }
+}
