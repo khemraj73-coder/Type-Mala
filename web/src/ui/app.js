@@ -9,6 +9,7 @@ import {createCustomLesson} from "../engine/practice.js";
 import {analyzePerformance,scoreSprint,buildDashboard} from "../engine/adaptive.js";
 import {loadPreferences,savePreferences,playFeedbackTone} from "../engine/preferences.js";
 import {layouts,layoutCoverage} from "../engine/layout.js";
+import {LocalStore} from "../engine/local-store.js";
 const $=id=>document.getElementById(id);
 const packs=lessons;
 const renderTarget=createTargetRenderer(document,$("target"));
@@ -49,7 +50,10 @@ function load(){
  });
  populateLessons();resetPractice();
 }
-function api(){return window.pywebview?.api;}
+// Desktop Python build uses the SQLite bridge; Web, Electron, Android and iOS use the on-device LocalStore.
+const pythonHost=new URLSearchParams(location.search).get("host")==="pywebview";
+const localStore=preferenceStorage?new LocalStore(preferenceStorage):null;
+function api(){return pythonHost?window.pywebview?.api:localStore;}
 async function refreshHistory(){
  if(!api())return;
  try{
@@ -111,7 +115,7 @@ $("typing").addEventListener("compositionend",()=>$("typing").dispatchEvent(new 
 $("reset").addEventListener("click",load);
 $("finish").addEventListener("click",async()=>{
  if(!started){$("hint").textContent="पहिले टाइप गर्नुहोस्।";return;}
- if(!api()){$("hint").textContent="डेस्कटप भण्डारण सुरु भएको छैन।";return;}
+ if(!api()){$("hint").textContent="यो ब्राउजरमा स्थानीय भण्डारण बन्द छ।";return;}
  const m=calculateMetrics({typed:$("typing").value,expected:lesson().text,startedAt:started,errors});
  try{
   await api().save_session({lesson_id:lesson().id,language:$("language").value,typed:$("typing").value,wpm:m.grossWpm,accuracy:m.accuracy,errors:m.errors,profile:preferences.profile});
@@ -179,7 +183,7 @@ $("save-profile").addEventListener("click",()=>{
  if(![...$("active-profile").options].some(o=>o.value===name)){const o=document.createElement("option");o.value=name;o.textContent=name;$("active-profile").append(o);}
  $("active-profile").value=name;$("new-profile").value="";updatePreferences({profile:name});refreshHistory();
 });
-try{for(const name of JSON.parse(localStorage.getItem("type-mala-profiles")||'["default"]')){
+try{for(const name of JSON.parse(preferenceStorage?.getItem("type-mala-profiles")||'["default"]')){
  if(![...$("active-profile").options].some(o=>o.value===name)){const o=document.createElement("option");o.value=name;o.textContent=name;$("active-profile").append(o);}
 }}catch{}
 function updateLayoutInfo(){
