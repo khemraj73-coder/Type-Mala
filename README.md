@@ -4,7 +4,20 @@ Created and maintained by **Khemraj Bhattarai**.
 
 An offline-first Windows typing tutor for English and Nepali (Devanagari). This is an early development preview (v0.2.0), not a complete v1.0 product. All 40 Nepali lessons and 40 English lessons remain draft content pending independent language review. Keyboard maps are provided as learning references but are not yet certified against physical Windows keyboard input.
 
-## Download for Windows
+## Download — every platform · सबै प्लेटफर्म
+
+All files are on the [latest release](https://github.com/khemraj73-coder/Type-Mala/releases/latest) — made by **KRB · Khemraj Bhattarai**.
+
+| Platform | File |
+|---|---|
+| Windows | `Type-Mala-Desktop-Setup-<version>-x64.exe` (or portable `.exe`), or the classic `Type-Mala-Setup.exe` |
+| macOS | `Type-Mala-<version>-mac-arm64.dmg` (Apple Silicon) / `-mac-x64.dmg` (Intel) — unsigned: right-click → Open |
+| Linux | `Type-Mala-<version>-linux-x86_64.AppImage` or `.deb` |
+| Android | `Type-Mala-<version>-android.apk` |
+| iOS | `Type-Mala-<version>-ios-unsigned.ipa` (sideload) |
+| Web (offline PWA) | `Type-Mala-<version>-web.zip` — unzip and serve the folder over HTTP(S) |
+
+## Download for Windows (classic Python build)
 
 The intended public download is the standalone **Type-Mala-Setup.exe** installer (not a ZIP archive). Once a version tag such as `v0.2.0` is published, download the EXE directly from:
 

@@ -10,6 +10,9 @@ import {analyzePerformance,scoreSprint,buildDashboard} from "../engine/adaptive.
 import {loadPreferences,savePreferences,playFeedbackTone} from "../engine/preferences.js";
 import {layouts,layoutCoverage} from "../engine/layout.js";
 import {LocalStore} from "../engine/local-store.js";
+import {malaProgress} from "../engine/mala.js";
+import {enableDepth} from "./depth.js";
+import {APP_VERSION} from "../version.js";
 const $=id=>document.getElementById(id);
 const packs=lessons;
 const renderTarget=createTargetRenderer(document,$("target"));
@@ -23,9 +26,18 @@ function render(){
  const firstPending=states.findIndex(state=>state.status==="pending");
  const typedUnitCount=firstPending===-1?states.length:firstPending;
  renderTarget(l.text,states,typedUnitCount,blind);
+ renderMala(blind?[]:states);
  const m=started?calculateMetrics({typed:$("typing").value,expected:l.text,startedAt:started,errors}):{grossWpm:0,accuracy:100};
  $("wpm").textContent=Math.round(m.grossWpm);$("accuracy").textContent=Math.round(m.accuracy)+"%";
  $("title").textContent=l.title;$("badge").textContent=l.verified?"PREVIEW":"PREVIEW · UNVERIFIED";
+}
+const BEADS=12;
+function renderMala(states){
+ const host=$("mala");
+ if(host.children.length!==BEADS){host.replaceChildren();for(let i=0;i<BEADS;i++){const b=document.createElement("span");b.className="bead";host.append(b);}}
+ const p=malaProgress(states,BEADS);
+ [...host.children].forEach((bead,i)=>{bead.classList.toggle("on",i<p.lit);bead.classList.toggle("sun",p.complete&&(i===0||i===BEADS-1));});
+ host.setAttribute("aria-valuenow",String(p.percent));
 }
 function populateLessons(){
  const lang=$("language").value,level=Number($("level").value)||1;
@@ -241,5 +253,10 @@ $("game-input").addEventListener("input",()=>{
 $("game-stop").addEventListener("click",finishGame);
 $("use-adaptive-level").addEventListener("click",()=>{$("level").value=String(adaptiveLevel);populateLessons();resetPractice();$("hint").textContent="तपाईंको अभ्यासअनुसार सिफारिस गरिएको तह "+adaptiveLevel+" चयन गरियो।";});
 load();applyPreferences();updateLayoutInfo();
+$("app-version").textContent="v"+APP_VERSION;
+enableDepth(document,()=>preferences.reducedMotion||preferences.highContrast);
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&!window.Capacitor&&!pythonHost){
+ navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
+}
 if(api()) refreshHistory();
 window.addEventListener("pywebviewready",refreshHistory);

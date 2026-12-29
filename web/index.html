@@ -1,8 +1,13 @@
 <!doctype html>
 <html lang="ne"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Type-Mala · टाइप-माला</title><link rel="stylesheet" href="./src/ui/styles.css"></head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'">
+<meta name="theme-color" content="#0c1c2c"><meta name="description" content="Type-Mala: offline Nepali and English typing tutor by KRB · Khemraj Bhattarai">
+<title>Type-Mala · टाइप-माला</title>
+<link rel="icon" href="./icons/favicon.svg" type="image/svg+xml"><link rel="icon" href="./icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./src/ui/styles.css"></head>
 <body><main>
-<header><div><h1>टाइप-माला</h1><p>Type-Mala · English & नेपाली typing tutor</p></div><span id="badge">PREVIEW</span></header>
+<header class="brand-bar"><div class="brand"><img class="brand-icon" src="./icons/icon-192.png" alt="" width="64" height="64"><div><h1>टाइप-माला</h1><p>Type-Mala · English &amp; नेपाली typing tutor · <span class="krb">KRB</span></p></div></div><span id="badge">PREVIEW</span></header>
 <section class="toolbar">
 <label>भाषा <select id="language"><option value="ne">नेपाली</option><option value="en">English</option></select></label>
 <label>तह <select id="level"></select></label>
@@ -12,6 +17,7 @@
 <section class="card">
 <div class="stats"><h2 id="title">सुरुवात गरौँ</h2><div><b id="wpm">0</b><small>WPM</small><b id="accuracy">100%</b><small>Accuracy</small></div></div>
 <details class="custom-panel"><summary>आफ्नै पाठ अभ्यास गर्नुहोस्</summary><textarea id="custom-text" rows="3" maxlength="1000" placeholder="यहाँ आफ्नै नेपाली वा अंग्रेजी पाठ राख्नुहोस्…"></textarea><button id="load-custom">यो पाठ अभ्यास गर्ने</button><small>अधिकतम १,००० अक्षर। आफ्नै पाठ स्थानीय रूपमा मात्र प्रयोग हुन्छ।</small></details>
+<div id="mala" class="mala" role="progressbar" aria-label="पाठ प्रगति · Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 <div id="target" aria-label="Practice text"></div>
 <textarea id="typing" spellcheck="false" aria-label="Type practice text here" placeholder="यहाँ टाइप गर्नुहोस्…"></textarea>
 <p id="hint" aria-live="polite">सही अक्षर टाइप गर्दै अघि बढ्नुहोस्।</p>
@@ -45,5 +51,12 @@
 <div id="history-list" aria-live="polite">अहिलेसम्म अभ्यास सुरक्षित गरिएको छैन।</div>
 <button id="export">Export CSV</button><button id="backup">Download backup</button><button id="restore">Restore backup</button><input id="backup-file" type="file" accept="application/json,.json" hidden><button id="clear-history" class="danger">Delete all history</button>
 </section>
-<footer>Created and maintained by Khemraj Bhattarai · Practice results are not official certifications.</footer>
+<section class="card about" aria-labelledby="about-heading">
+<div class="about-row"><img src="./icons/icon-192.png" alt="Type-Mala app icon" width="96" height="96" class="about-icon">
+<div><h2 id="about-heading">बारेमा · About</h2>
+<p><b>Type-Mala</b> <span id="app-version"></span> — अफलाइन नेपाली र अङ्ग्रेजी टाइपिङ सिकाइ। Offline Nepali &amp; English typing tutor.</p>
+<p>निर्माता · Made by <b>KRB · Khemraj Bhattarai</b> · <a href="mailto:Khemraj73@gmail.com">Khemraj73@gmail.com</a></p>
+<p class="muted">कुनै खाता, विज्ञापन वा ट्र्याकिङ छैन; सबै अभ्यास यही उपकरणमा मात्र बस्छ। No accounts, ads or tracking — all practice stays on this device.</p></div></div>
+</section>
+<footer><span class="krb">KRB</span> · Khemraj Bhattarai · Practice results are not official certifications.</footer>
 </main><script type="module" src="./src/ui/app.js"></script></body></html>

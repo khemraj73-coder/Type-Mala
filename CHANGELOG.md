@@ -1,4 +1,14 @@
 # Changelog
+## 0.3.0 — 2026-12-29
+- New platforms from one shared offline web UI: Electron desktop apps for Windows (installer + portable), macOS (Intel + Apple Silicon, unsigned) and Linux (AppImage + deb); Capacitor Android APK and unsigned iOS IPA; offline web/PWA zip with manifest and service worker. The Python/WebView2 Windows installer is still published.
+- Fully working practice history everywhere: a new on-device store (same API and validation as the SQLite bridge) saves sessions, CSV export, backup/restore and per-profile delete on Web, desktop and mobile builds.
+- Original 3D "Akshar Mala" app icon (keycap क on a key-bead garland with the KRB sunrise) in every size: favicon, PWA 192/512 + maskable, apple-touch, Windows .ico, macOS .icns, Linux PNG, Android adaptive and iOS.
+- "Akshar Mala" 3D interface: cards tilt toward the pointer with a light glare, buttons and keyboard keys lift and press, layered depth shadows; a garland progress bar lights a bead as each part of the lesson is typed. Everything turns off with Reduce motion, high contrast or the system reduced-motion setting.
+- KRB branding: logo in header, About card with "KRB · Khemraj Bhattarai" and contact, installer publisher and app metadata.
+- Bundled Noto Sans Devanagari (OFL) so Nepali text renders correctly on Linux, Android, iOS and the web.
+- Faster typing: the practice passage reuses its DOM nodes on each keystroke instead of rebuilding them (from PR #12).
+- Fixes: "Save result", history, export and backup no longer silently do nothing outside the Python desktop app; profile list no longer reads storage directly when it is blocked.
+
 ## 0.2.0 — 2026-12-20
 - Added the full learning suite: 40 English and 40 Nepali draft lessons across eight levels, akshara-aware live feedback, Continue / Stop-on-error / Blind / No-backspace modes and custom passages up to 1,000 characters.
 - Added 60-second Speed Sprint and 30-second Accuracy Challenge games, adaptive practice-level recommendations and a progress dashboard.

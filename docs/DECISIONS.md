@@ -6,3 +6,10 @@
 - Code MIT; original lesson content/assets intended CC0 1.0, subject to human review.
 - No bundled fonts/sounds yet; use OS fallback fonts.
 - Repository name exists. PyPI availability and legal name clearance remain unchecked.
+
+## 2026-12-29 (v0.3.0)
+- Multi-platform strategy: keep `web/` as the single UI. Package it with Electron (Windows/macOS/Linux), Capacitor (Android/iOS) and as a static PWA. The Python/pywebview/SQLite Windows build stays supported in parallel; no working feature was removed.
+- Electron serves the app from a private `app://type-mala/` origin (stable origin keeps local progress between launches; ES modules work). Pages hosted on GitHub Pages need the owner to enable Pages, so the web build ships as a release zip for now.
+- Browser builds store progress in `localStorage` through `web/src/engine/local-store.js`, mirroring `storage.py` validation and backup format so backups move between Python and other builds.
+- Releases are created first (with bilingual notes); `build-apps.yml` and `release-windows.yml` run on `release: published` and upload files, avoiding races between jobs creating the same release.
+- No paid signing: macOS app is unsigned (right-click → Open), iOS is an unsigned IPA for sideloading, Android is a debug-signed APK.
