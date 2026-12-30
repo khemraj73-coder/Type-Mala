@@ -29,3 +29,11 @@ class Api:
     def delete_all_data(self, profile="default"):
         self.storage.delete_all(profile)
         return {"ok": True}
+
+    def open_url(self, url):
+        """Open an https GitHub Releases link in the user's browser (update popup)."""
+        import webbrowser
+        if isinstance(url, str) and url.startswith("https://github.com/khemraj73-coder/Type-Mala/"):
+            webbrowser.open(url)
+            return True
+        return False

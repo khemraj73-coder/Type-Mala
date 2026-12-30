@@ -1,8 +1,8 @@
 {
   "name": "type-mala-desktop",
   "productName": "Type-Mala",
-  "version": "0.3.0",
-  "description": "Type-Mala (टाइप-माला): offline Nepali and English typing tutor by KRB · Khemraj Bhattarai",
+  "version": "0.4.0",
+  "description": "Type-Mala (\u091f\u093e\u0907\u092a-\u092e\u093e\u0932\u093e): offline Nepali and English typing tutor by KRB \u00b7 Khemraj Bhattarai",
   "main": "main.cjs",
   "author": "Khemraj Bhattarai <Khemraj73@gmail.com>",
   "license": "MIT",
@@ -23,7 +23,7 @@
   "build": {
     "appId": "np.khemraj.typemala",
     "productName": "Type-Mala",
-    "copyright": "© 2026 KRB · Khemraj Bhattarai",
+    "copyright": "\u00a9 2026 KRB \u00b7 Khemraj Bhattarai",
     "files": [
       "main.cjs",
       "web/**/*",
@@ -74,13 +74,6 @@
             "x64",
             "arm64"
           ]
-        },
-        {
-          "target": "zip",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
         }
       ],
       "artifactName": "Type-Mala-${version}-mac-${arch}.${ext}"
@@ -90,7 +83,7 @@
       "category": "Education",
       "executableName": "type-mala",
       "maintainer": "Khemraj Bhattarai <Khemraj73@gmail.com>",
-      "vendor": "KRB · Khemraj Bhattarai",
+      "vendor": "KRB \u00b7 Khemraj Bhattarai",
       "synopsis": "Offline Nepali and English typing tutor (KRB)",
       "description": "Type-Mala: offline Nepali and English typing tutor with lessons, games and local progress. No ads, accounts or tracking.",
       "target": [

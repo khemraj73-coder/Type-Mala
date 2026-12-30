@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ne"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'">
+<html lang="ne"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="theme-color" content="#0c1c2c"><meta name="description" content="Type-Mala: offline Nepali and English typing tutor by KRB · Khemraj Bhattarai">
 <title>Type-Mala · टाइप-माला</title>
 <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml"><link rel="icon" href="./icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./src/ui/styles.css"></head>
-<body><main>
+<body><div id="net-note" class="net-note" role="status" hidden>इन्टरनेट छैन — जोडिएपछि आफैं हुन्छ · Offline: practice works, updates resume when connected</div><main>
 <header class="brand-bar"><div class="brand"><img class="brand-icon" src="./icons/icon-192.png" alt="" width="64" height="64"><div><h1>टाइप-माला</h1><p>Type-Mala · English &amp; नेपाली typing tutor · <span class="krb">KRB</span></p></div></div><span id="badge">PREVIEW</span></header>
 <section class="toolbar">
 <label>भाषा <select id="language"><option value="ne">नेपाली</option><option value="en">English</option></select></label>

@@ -13,3 +13,4 @@
 - Browser builds store progress in `localStorage` through `web/src/engine/local-store.js`, mirroring `storage.py` validation and backup format so backups move between Python and other builds.
 - Releases are created first (with bilingual notes); `build-apps.yml` and `release-windows.yml` run on `release: published` and upload files, avoiding races between jobs creating the same release.
 - No paid signing: macOS app is unsigned (right-click → Open), iOS is an unsigned IPA for sideloading, Android is a debug-signed APK.
+- 2026-12-30: update check uses public GitHub API (CSP connect-src api.github.com) with no data sent; macOS zip dropped (unsigned mac can't self-update anyway), so popup opens the dmg.

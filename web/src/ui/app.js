@@ -13,6 +13,8 @@ import {LocalStore} from "../engine/local-store.js";
 import {malaProgress} from "../engine/mala.js";
 import {enableDepth} from "./depth.js";
 import {APP_VERSION} from "../version.js";
+import {startUpdateChecks} from "./update-popup.js";
+import {RELEASES_PAGE} from "../engine/updater.js";
 const $=id=>document.getElementById(id);
 const packs=lessons;
 const renderTarget=createTargetRenderer(document,$("target"));
@@ -260,3 +262,8 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&!window.Ca
 }
 if(api()) refreshHistory();
 window.addEventListener("pywebviewready",refreshHistory);
+function openExternal(url){
+ if(pythonHost&&window.pywebview?.api?.open_url){window.pywebview.api.open_url(url);return;}
+ window.open(url,"_blank","noopener");
+}
+startUpdateChecks({doc:document,current:APP_VERSION,storage:preferenceStorage,openExternal});

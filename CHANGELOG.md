@@ -1,4 +1,9 @@
 # Changelog
+## 0.4.0 - 2026-12-30
+- Added: update popup (नेपाली/English) with direct installer link, skip-version, offline-safe check.
+- Added: offline/online notice with auto-retry.
+- Changed: edge-to-edge responsive mobile layout; Releases now contain direct app files, no zip.
+
 ## 0.3.0 — 2026-12-29
 - New platforms from one shared offline web UI: Electron desktop apps for Windows (installer + portable), macOS (Intel + Apple Silicon, unsigned) and Linux (AppImage + deb); Capacitor Android APK and unsigned iOS IPA; offline web/PWA zip with manifest and service worker. The Python/WebView2 Windows installer is still published.
 - Fully working practice history everywhere: a new on-device store (same API and validation as the SQLite bridge) saves sessions, CSV export, backup/restore and per-profile delete on Web, desktop and mobile builds.
