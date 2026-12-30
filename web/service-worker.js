@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Khemraj Bhattarai
 // Offline cache for the Type-Mala web app. Same-origin only; no network calls elsewhere.
-const CACHE = "type-mala-v0.3.0";
+const CACHE = "type-mala-v0.4.0";
 const PRECACHE = [
   "./",
   "./fonts/NotoSansDevanagari.ttf",
@@ -25,10 +25,12 @@ const PRECACHE = [
   "./src/engine/practice.js",
   "./src/engine/preferences.js",
   "./src/engine/progress.js",
+  "./src/engine/updater.js",
   "./src/ui/app.js",
   "./src/ui/depth.js",
   "./src/ui/styles.css",
   "./src/ui/target-renderer.js",
+  "./src/ui/update-popup.js",
   "./src/version.js"
 ];
 self.addEventListener("install", event => {

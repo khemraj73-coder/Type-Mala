@@ -2,7 +2,7 @@ name: Build apps (Windows, macOS, Linux, Android, iOS, Web)
 # One shared offline web UI (web/) packaged for every platform without paid signing:
 #  - Electron desktop apps for Windows (installer + portable), macOS (dmg/zip, unsigned) and Linux (AppImage/deb)
 #  - Capacitor Android debug APK and unsigned iOS IPA
-#  - Offline web/PWA zip
+#  - Offline web/PWA (zip stays a CI artifact only; Releases carry direct app files)
 # Pull requests only verify the builds. When a GitHub Release is
 # published (or on manual dispatch with a tag) every file is attached to that release.
 on:
@@ -59,7 +59,6 @@ jobs:
           mkdir -p out
           cd desktop/release
           cp *.exe *.dmg *.AppImage *.deb ../../out/ 2>/dev/null || true
-          cp *-mac-*.zip ../../out/ 2>/dev/null || true
           ls -la ../../out
           test -n "$(ls ../../out)"
       - uses: actions/upload-artifact@v4
@@ -184,7 +183,7 @@ jobs:
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           mkdir -p out
-          find dist -type f -exec cp {} out/ \;
+          find dist -type f ! -name '*.zip' -exec cp {} out/ \;
           (cd out && sha256sum * > SHA256SUMS-apps.txt)
           ls -la out
           gh release upload "$TAG" out/* --clobber --repo "$GITHUB_REPOSITORY"
