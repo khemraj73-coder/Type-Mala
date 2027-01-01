@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 // Copyright (c) 2026 Khemraj Bhattarai
 export function createCustomLesson({text,language,level=1,id}={}){
  if(language!=="en"&&language!=="ne")throw new TypeError("Unsupported practice language");

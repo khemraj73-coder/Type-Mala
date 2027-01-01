@@ -14,3 +14,6 @@
 - Releases are created first (with bilingual notes); `build-apps.yml` and `release-windows.yml` run on `release: published` and upload files, avoiding races between jobs creating the same release.
 - No paid signing: macOS app is unsigned (right-click → Open), iOS is an unsigned IPA for sideloading, Android is a debug-signed APK.
 - 2026-12-30: update check uses public GitHub API (CSP connect-src api.github.com) with no data sent; macOS zip dropped (unsigned mac can't self-update anyway), so popup opens the dmg.
+
+## 2027-01-01 License change
+- Owner directive: replace MIT with a source-available proprietary license (LICENSE). Insights (streak, weak aksharas) are computed on-device from existing session rows, so no schema change and the Python/SQLite build works unchanged.

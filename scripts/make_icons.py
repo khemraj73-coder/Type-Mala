@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 # Copyright (c) 2026 Khemraj Bhattarai
 """Export every platform icon size from the 1024px PNG masters (dev tool).
 

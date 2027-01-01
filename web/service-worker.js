@@ -1,7 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 // Copyright (c) 2026 Khemraj Bhattarai
 // Offline cache for the Type-Mala web app. Same-origin only; no network calls elsewhere.
-const CACHE = "type-mala-v0.4.0";
+const CACHE = "type-mala-v0.5.0";
 const PRECACHE = [
   "./",
   "./fonts/NotoSansDevanagari.ttf",
@@ -18,6 +18,7 @@ const PRECACHE = [
   "./src/content/lessons.js",
   "./src/engine/adaptive.js",
   "./src/engine/akshara.js",
+  "./src/engine/insights.js",
   "./src/engine/layout.js",
   "./src/engine/local-store.js",
   "./src/engine/mala.js",

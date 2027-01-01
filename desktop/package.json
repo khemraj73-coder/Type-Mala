@@ -1,11 +1,11 @@
 {
   "name": "type-mala-desktop",
   "productName": "Type-Mala",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Type-Mala (\u091f\u093e\u0907\u092a-\u092e\u093e\u0932\u093e): offline Nepali and English typing tutor by KRB \u00b7 Khemraj Bhattarai",
   "main": "main.cjs",
   "author": "Khemraj Bhattarai <Khemraj73@gmail.com>",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://github.com/khemraj73-coder/Type-Mala",
   "private": true,
   "scripts": {

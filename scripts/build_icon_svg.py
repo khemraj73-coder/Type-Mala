@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 # Copyright (c) 2026 Khemraj Bhattarai
 """Build Type-Mala's original 3D app icon as SVG (dev tool).
 

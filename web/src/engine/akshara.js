@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 // Copyright (c) 2026 Khemraj Bhattarai
 const markRE=/\p{M}/u, viramaRE=/[\u094D\u09CD\u0D4D\u0B4D\u0C4D\u0ACD\u0A4D\u0BCD\u0CCD\u0DCA]$/u;
 let segmenter;

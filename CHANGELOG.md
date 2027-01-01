@@ -1,4 +1,14 @@
 # Changelog
+## 0.5.0 - 2027-01-01
+- Added: daily practice streak (current and longest) and a configurable daily goal with a progress bar.
+- Added: weak-akshara list built on-device from saved sessions (Nepali aksharas and English letters).
+- Added: lessons finish and save automatically when typed correctly; result line with personal-best detection.
+- Added: "Next lesson" button, "Copy result", shortcuts (Ctrl+Enter save, Esc restart, Alt+N next).
+- Added: the app remembers the last language, level, lesson and mode.
+- Added: "Check for updates" button in About (offline-safe).
+- Changed: premium About with the owner branding plate "Khemraj Bhattarai · KRB — Developer • Builder • Innovator"; footer updated.
+- Changed: license is now the source-available proprietary LICENSE (Copyright (c) 2026 Khemraj Bhattarai, all rights reserved); SPDX headers, package metadata and CITATION updated. Versions already released under MIT keep their MIT grant.
+- Tests: insights engine, preferences goal, branding/license tests (60 JS tests, 11 Python).
 ## 0.4.0 - 2026-12-30
 - Added: update popup (नेपाली/English) with direct installer link, skip-version, offline-safe check.
 - Added: offline/online notice with auto-retry.

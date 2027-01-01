@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 // Copyright (c) 2026 Khemraj Bhattarai
 // Draft curriculum. All lessons remain unverified until a language reviewer approves them.
 const make=(language,items)=>items.map((text,index)=>({id:`${language}-${String(index+1).padStart(2,"0")}`,title:`${language==="ne"?"पाठ":"Lesson"} ${index+1}`,text,language,level:Math.floor(index/5)+1,verified:false}));

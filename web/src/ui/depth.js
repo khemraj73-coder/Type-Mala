@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 // Copyright (c) 2026 Khemraj Bhattarai
 // Gentle 3D tilt + light glare for cards. Disabled for reduced motion, touch and high contrast.
 export function enableDepth(root, isReduced) {

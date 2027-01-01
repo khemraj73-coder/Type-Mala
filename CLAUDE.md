@@ -10,7 +10,7 @@ Read `docs/PROGRESS.md`, then `docs/DECISIONS.md` and the relevant phase prompt.
 ## Conventions
 - Python 3.12+ host and persistence; browser engine code is dependency-free JavaScript ES modules.
 - Tests first. Use conventional commits and preserve a runnable vertical slice.
-- Source headers: SPDX MIT and Copyright (c) 2026 Khemraj Bhattarai.
+- Source headers: SPDX LicenseRef-KRB-Source-Available and Copyright (c) 2026 Khemraj Bhattarai.
 - No runtime network calls, accounts, ads, telemetry, or remote assets.
 - Original lesson text only. Nepali text and keyboard mappings remain unverified until human review.
 - Never claim a test, Windows build, latency measurement, or runtime behavior was executed unless it was actually run.

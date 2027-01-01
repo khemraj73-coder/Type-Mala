@@ -21,7 +21,8 @@
 <div id="target" aria-label="Practice text"></div>
 <textarea id="typing" spellcheck="false" aria-label="Type practice text here" placeholder="यहाँ टाइप गर्नुहोस्…"></textarea>
 <p id="hint" aria-live="polite">सही अक्षर टाइप गर्दै अघि बढ्नुहोस्।</p>
-<button id="reset">फेरि सुरु</button><button id="finish">Save result</button>
+<button id="reset">फेरि सुरु</button><button id="finish">Save result</button><button id="next-lesson" hidden>अर्को पाठ · Next ▶</button><button id="copy-result" hidden>नतिजा कपी · Copy result</button>
+<p class="muted shortcuts">Ctrl+Enter: save · Esc: restart · Alt+N: next lesson</p>
 <p id="saved" aria-live="polite"></p>
 </section>
 
@@ -47,6 +48,15 @@
 <h3>Keyboard layout</h3><label>Input layout <select id="keyboard-layout"><option value="en-qwerty">English QWERTY</option><option value="ne-romanized">Nepali Unicode Romanized</option><option value="ne-traditional">Nepali Unicode Traditional</option></select></label>
 <p id="layout-status" aria-live="polite"></p><label><input id="keyboard-shift" type="checkbox"> Shift layer</label><div id="keyboard-visual" aria-label="Selected keyboard layout visual reference"></div>
 </section>
+<section class="card insights" aria-labelledby="insights-heading">
+<div class="stats"><h2 id="insights-heading">आजको लक्ष्य र कमजोर अक्षर · Goal &amp; weak spots</h2></div>
+<div class="insight-grid">
+<div class="tile"><b id="streak">0</b><small>दिनको streak · Day streak</small><small id="longest-streak"></small></div>
+<div class="tile"><b id="today-count">0</b><small id="goal-label">आजका अभ्यास · Today</small><div id="goal-bar" class="goal-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div></div>
+<div class="tile"><label>दैनिक लक्ष्य · Daily goal <input id="daily-goal" type="number" min="1" max="20" step="1" inputmode="numeric"></label></div>
+</div>
+<h3>कमजोर अक्षर · Weak aksharas</h3><div id="weak-list" class="weak-list" aria-live="polite">अभ्यास सुरक्षित भएपछि यहाँ देखिन्छ।</div>
+</section>
 <section class="card history"><div class="stats"><h2>अभ्यास प्रगति</h2><div><b id="total">0</b><small>Sessions</small><b id="best">0</b><small>Best WPM</small><b id="average-wpm">0</b><small>Average WPM</small><b id="average-accuracy">0%</b><small>Average accuracy</small></div></div><p id="plan-message" aria-live="polite">अभ्यास इतिहास उपलब्ध भएपछि व्यक्तिगत सुझाव देखिनेछ।</p><button id="use-adaptive-level">सिफारिस गरिएको तह सुरु गर्नुहोस्</button>
 <div id="history-list" aria-live="polite">अहिलेसम्म अभ्यास सुरक्षित गरिएको छैन।</div>
 <button id="export">Export CSV</button><button id="backup">Download backup</button><button id="restore">Restore backup</button><input id="backup-file" type="file" accept="application/json,.json" hidden><button id="clear-history" class="danger">Delete all history</button>
@@ -54,9 +64,16 @@
 <section class="card about" aria-labelledby="about-heading">
 <div class="about-row"><img src="./icons/icon-192.png" alt="Type-Mala app icon" width="96" height="96" class="about-icon">
 <div><h2 id="about-heading">बारेमा · About</h2>
-<p><b>Type-Mala</b> <span id="app-version"></span> — अफलाइन नेपाली र अङ्ग्रेजी टाइपिङ सिकाइ। Offline Nepali &amp; English typing tutor.</p>
-<p>निर्माता · Made by <b>KRB · Khemraj Bhattarai</b> · <a href="mailto:Khemraj73@gmail.com">Khemraj73@gmail.com</a></p>
-<p class="muted">कुनै खाता, विज्ञापन वा ट्र्याकिङ छैन; सबै अभ्यास यही उपकरणमा मात्र बस्छ। No accounts, ads or tracking — all practice stays on this device.</p></div></div>
+<p><b>Type-Mala · टाइप-माला</b> <span id="app-version" class="ver-chip"></span></p>
+<p class="about-tag">अफलाइन नेपाली र अङ्ग्रेजी टाइपिङ शिक्षक · Offline Nepali &amp; English typing tutor.</p></div></div>
+<div class="brand-plate"><span class="krb">KRB</span><div><b>Khemraj Bhattarai · KRB</b><span>— Developer • Builder • Innovator</span></div></div>
+<dl class="about-facts">
+<dt>सम्पर्क · Contact</dt><dd><a href="mailto:Khemraj73@gmail.com">Khemraj73@gmail.com</a></dd>
+<dt>इजाजतपत्र · License</dt><dd>Proprietary, source-available. Copyright © 2026 Khemraj Bhattarai. All rights reserved. <a href="https://github.com/khemraj73-coder/Type-Mala/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a></dd>
+<dt>गोपनीयता · Privacy</dt><dd>कुनै खाता, विज्ञापन वा ट्र्याकिङ छैन; सबै अभ्यास यही उपकरणमा मात्र। No accounts, ads or tracking — all practice stays on this device. The only network call is an optional anonymous update check.</dd>
+<dt>अपडेट · Updates</dt><dd><button id="check-update">अपडेट जाँच्नुहोस् · Check for updates</button> <span id="update-status" aria-live="polite"></span></dd>
+</dl>
+<p class="muted">Practice results are not official certifications.</p>
 </section>
-<footer><span class="krb">KRB</span> · Khemraj Bhattarai · Practice results are not official certifications.</footer>
+<footer><span class="krb">KRB</span> · Khemraj Bhattarai · KRB — Developer • Builder • Innovator · © 2026 All rights reserved</footer>
 </main><script type="module" src="./src/ui/app.js"></script></body></html>

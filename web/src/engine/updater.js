@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 // Copyright (c) 2026 Khemraj Bhattarai
 // Release check for every platform. Optional, anonymous GET to the public GitHub
 // Releases API (no account, no telemetry, nothing sent). Offline => silently skipped.

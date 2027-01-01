@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 // Copyright (c) 2026 Khemraj Bhattarai
 // Akshar Mala progress: how many garland beads light up for the typed lesson.
 export function malaProgress(states, beadCount = 12) {

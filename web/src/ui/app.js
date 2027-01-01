@@ -1,5 +1,4 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Khemraj Bhattarai
+// Copyright (c) 2026 Khemraj Bhattarai. All rights reserved. Source-available, see LICENSE.
 import {tokenizeAksharas,compareUnits,countErrors} from "../engine/akshara.js";
 import {createTargetRenderer} from "./target-renderer.js";
 import {calculateMetrics} from "../engine/metrics.js";
@@ -15,6 +14,7 @@ import {enableDepth} from "./depth.js";
 import {APP_VERSION} from "../version.js";
 import {startUpdateChecks} from "./update-popup.js";
 import {RELEASES_PAGE} from "../engine/updater.js";
+import {currentStreak,longestStreak,sessionsToday,weakUnits,personalBest,clampGoal,resultSummary} from "../engine/insights.js";
 const $=id=>document.getElementById(id);
 const packs=lessons;
 const renderTarget=createTargetRenderer(document,$("target"));
@@ -53,7 +53,7 @@ function populateLessons(){
 function resetPractice(){
  customLesson=null;
  $("typing").value="";started=null;errors=0;lockedLength=0;finished=false;previousTyped="";
- $("hint").textContent="सही अक्षर टाइप गर्दै अघि बढ्नुहोस्।";render();
+ $("hint").textContent="सही अक्षर टाइप गर्दै अघि बढ्नुहोस्।";$("next-lesson").hidden=true;$("copy-result").hidden=true;render();
 }
 function load(){
  const lang=$("language").value;
@@ -76,6 +76,7 @@ async function refreshHistory(){
   $("average-wpm").textContent=dashboard.averageWpm.toFixed(1);
   $("average-accuracy").textContent=dashboard.averageAccuracy.toFixed(1)+"%";
   $("plan-message").textContent=plan.message+" अर्को सिफारिस गरिएको तह: "+plan.recommendedLevel;
+  renderInsights(rows);
   $("total").textContent=summary.total;$("best").textContent=summary.bestWpm.toFixed(1);
   $("history-list").replaceChildren();
   if(!rows.length){$("history-list").textContent="अहिलेसम्म अभ्यास सुरक्षित गरिएको छैन।";return;}
@@ -87,6 +88,23 @@ async function refreshHistory(){
   }
  }catch{$("history-list").textContent="स्थानीय अभ्यास इतिहास उपलब्ध छैन।";}
 }
+function lessonText(id){
+ for(const lang of Object.keys(packs)){const hit=packs[lang].find(item=>item.id===id);if(hit)return hit.text;}
+ return null;
+}
+function renderInsights(rows){
+ const goal=clampGoal(preferences.dailyGoal),today=sessionsToday(rows),pct=Math.min(100,Math.round(today/goal*100));
+ $("streak").textContent=currentStreak(rows);
+ const longest=longestStreak(rows);$("longest-streak").textContent=longest?"सबैभन्दा लामो · Longest: "+longest:"";
+ $("today-count").textContent=today+" / "+goal;
+ $("goal-label").textContent=today>=goal?"आजको लक्ष्य पूरा! 🎉 · Goal reached":"आजका अभ्यास · Today";
+ $("goal-bar").setAttribute("aria-valuenow",String(pct));$("goal-bar").firstElementChild.style.width=pct+"%";
+ $("daily-goal").value=String(goal);
+ const weak=weakUnits(rows,lessonText),host=$("weak-list");host.replaceChildren();
+ if(!weak.length){host.textContent="अहिलेसम्म कमजोर अक्षर भेटिएन — राम्रो! · No weak spots yet.";return;}
+ for(const w of weak){const chip=document.createElement("span");chip.className="weak-chip";chip.textContent=w.unit;const n=document.createElement("small");n.textContent="×"+w.count;chip.append(n);chip.title=w.unit+" — "+w.count+" गल्ती · mistakes";host.append(chip);}
+}
+$("daily-goal").addEventListener("change",e=>{updatePreferences({dailyGoal:clampGoal(e.target.value)});refreshHistory();});
 $("load-custom").addEventListener("click",()=>{
  try{
   const item=createCustomLesson({text:$("custom-text").value,language:$("language").value,level:Number($("level").value)||1});
@@ -124,18 +142,58 @@ $("typing").addEventListener("input",event=>{
  errors=countErrors(lesson().text,current);
  if(preferences.soundEnabled&&current.length>previous.length)playFeedbackTone(true,errors>priorErrors?"error":"correct");
  render();
+ if(!finished&&errors===0&&current.length>0&&tokenizeAksharas(current).length===tokenizeAksharas(lesson().text).length&&current.normalize("NFC")===lesson().text.normalize("NFC"))saveResult(true);
 });
 $("typing").addEventListener("compositionend",()=>$("typing").dispatchEvent(new Event("input",{bubbles:true})));
 $("reset").addEventListener("click",load);
-$("finish").addEventListener("click",async()=>{
+let lastResult="";
+async function saveResult(auto=false){
+ if(finished)return;
  if(!started){$("hint").textContent="पहिले टाइप गर्नुहोस्।";return;}
  if(!api()){$("hint").textContent="यो ब्राउजरमा स्थानीय भण्डारण बन्द छ।";return;}
- const m=calculateMetrics({typed:$("typing").value,expected:lesson().text,startedAt:started,errors});
+ const l=lesson(),m=calculateMetrics({typed:$("typing").value,expected:l.text,startedAt:started,errors});
  try{
-  await api().save_session({lesson_id:lesson().id,language:$("language").value,typed:$("typing").value,wpm:Math.min(1000,m.grossWpm),accuracy:m.accuracy,errors:m.errors,profile:preferences.profile});
-  finished=true;$("hint").textContent="अभ्यास सुरक्षित भयो।";if(preferences.soundEnabled)playFeedbackTone(true,"complete");$("saved").textContent="Saved sessions: "+await api().session_count(preferences.profile);await refreshHistory();
+  let best=null;
+  try{best=personalBest(await api().list_sessions(100,preferences.profile),l.id);}catch{best=null;}
+  await api().save_session({lesson_id:l.id,language:$("language").value,typed:$("typing").value,wpm:Math.min(1000,m.grossWpm),accuracy:m.accuracy,errors:m.errors,profile:preferences.profile});
+  finished=true;lastResult=resultSummary({wpm:Math.min(1000,m.grossWpm),accuracy:m.accuracy,errors:m.errors,title:l.title},best);
+  $("hint").textContent=(auto?"पाठ पूरा! · ":"")+"अभ्यास सुरक्षित भयो। "+lastResult;
+  if(preferences.soundEnabled)playFeedbackTone(true,"complete");
+  $("saved").textContent="Saved sessions: "+await api().session_count(preferences.profile);
+  $("next-lesson").hidden=!hasNextLesson();$("copy-result").hidden=false;
+  await refreshHistory();
  }catch{$("hint").textContent="नतिजा सुरक्षित गर्न सकिएन।";}
+}
+function hasNextLesson(){return !customLesson&&Number($("lesson").value)+1<visibleLessons.length;}
+function nextLesson(){
+ if(!hasNextLesson())return;
+ $("lesson").value=String(Number($("lesson").value)+1);resetPractice();rememberSelection();$("typing").focus();
+}
+$("finish").addEventListener("click",()=>saveResult(false));
+$("next-lesson").addEventListener("click",nextLesson);
+$("copy-result").addEventListener("click",async()=>{
+ try{await navigator.clipboard.writeText(lastResult+" — Type-Mala by KRB · Khemraj Bhattarai");$("saved").textContent="नतिजा कपी भयो · Copied.";}
+ catch{$("saved").textContent=lastResult;}
 });
+document.addEventListener("keydown",event=>{
+ if(event.ctrlKey&&event.key==="Enter"){event.preventDefault();saveResult(false);}
+ else if(event.altKey&&(event.key==="n"||event.key==="N")){event.preventDefault();nextLesson();}
+ else if(event.key==="Escape"&&document.activeElement===$("typing")){event.preventDefault();load();}
+});
+// Remember the last language, level, lesson and mode on this device.
+const SELECTION_KEY="type-mala-last";
+function rememberSelection(){
+ try{preferenceStorage?.setItem(SELECTION_KEY,JSON.stringify({language:$("language").value,level:$("level").value,lesson:$("lesson").value,mode:$("mode").value}));}catch{/* storage may be disabled */}
+}
+function restoreSelection(){
+ try{
+  const saved=JSON.parse(preferenceStorage?.getItem(SELECTION_KEY)||"null");if(!saved||typeof saved!=="object")return;
+  const pick=(id,value)=>{if(value!=null&&[...$(id).options].some(o=>o.value===String(value)))$(id).value=String(value);};
+  pick("language",saved.language);if($("language").value!==(saved.language||$("language").value))return;
+  load();pick("level",saved.level);populateLessons();pick("lesson",saved.lesson);pick("mode",saved.mode);resetPractice();
+ }catch{/* ignore corrupt saved selection */}
+}
+for(const id of ["language","level","lesson","mode"])$(id).addEventListener("change",rememberSelection);
 $("export").addEventListener("click",async()=>{
  if(!api())return;
  const rows=await api().export_sessions(preferences.profile),header=["id","created_at","lesson_id","language","typed","wpm","accuracy","errors"];
@@ -254,7 +312,7 @@ $("game-input").addEventListener("input",()=>{
 });
 $("game-stop").addEventListener("click",finishGame);
 $("use-adaptive-level").addEventListener("click",()=>{$("level").value=String(adaptiveLevel);populateLessons();resetPractice();$("hint").textContent="तपाईंको अभ्यासअनुसार सिफारिस गरिएको तह "+adaptiveLevel+" चयन गरियो।";});
-load();applyPreferences();updateLayoutInfo();
+load();restoreSelection();applyPreferences();updateLayoutInfo();
 $("app-version").textContent="v"+APP_VERSION;
 enableDepth(document,()=>preferences.reducedMotion||preferences.highContrast);
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&!window.Capacitor&&!pythonHost){
@@ -266,4 +324,9 @@ function openExternal(url){
  if(pythonHost&&window.pywebview?.api?.open_url){window.pywebview.api.open_url(url);return;}
  window.open(url,"_blank","noopener");
 }
-startUpdateChecks({doc:document,current:APP_VERSION,storage:preferenceStorage,openExternal});
+const updates=startUpdateChecks({doc:document,current:APP_VERSION,storage:preferenceStorage,openExternal});
+$("check-update").addEventListener("click",async()=>{
+ $("update-status").textContent="जाँच हुँदैछ… · Checking…";
+ const r=await updates.checkNow();
+ $("update-status").textContent=r==="available"?"नयाँ संस्करण भेटियो · Update found":r==="offline"?"इन्टरनेट छैन · You are offline":"तपाईंसँग पछिल्लो संस्करण छ · You are up to date";
+});
