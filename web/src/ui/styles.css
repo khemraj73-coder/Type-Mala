@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT · Copyright (c) 2026 Khemraj Bhattarai
+/* SPDX-License-Identifier: LicenseRef-KRB-Source-Available · Copyright (c) 2026 Khemraj Bhattarai
    "Akshar Mala" design: deep night-sky tiles, teal keycap glass, KRB sunrise accents
    and 3D depth (tilt, lift, layered shadows). All motion is off for reduced motion. */
 @font-face{font-family:"Type-Mala Devanagari";src:url("../../fonts/NotoSansDevanagari.ttf") format("truetype");font-weight:100 900;font-display:swap;unicode-range:U+0900-097F,U+1CD0-1CFF,U+200C-200D,U+25CC,U+A830-A839,U+A8E0-A8FF}
@@ -115,3 +115,30 @@ select,input,textarea,button{max-width:100%}
 @media(max-width:380px){.stats div{grid-template-columns:auto auto}h1{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.update-dialog{animation:none}}
 .reduced-motion .update-dialog{animation:none}
+/* v0.5.0: goal & weak spots, premium About, shortcuts */
+.insight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:12px 0}
+.tile{position:relative;display:grid;gap:4px;align-content:center;padding:16px;border-radius:16px;border:1px solid #2a4a69;background:linear-gradient(180deg,#0f2438,#0b1c2d);box-shadow:0 5px 0 #08131f,0 14px 24px -14px #000;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.tile:hover{transform:translateY(-4px) rotateX(4deg);box-shadow:0 9px 0 #08131f,0 20px 30px -14px #4ef0d655}
+.tile b{font-size:clamp(26px,7vw,34px);color:#fff;text-shadow:0 0 18px #ffa36d88}
+.tile label{display:grid;gap:8px;font-size:13px;color:#b8c9db}
+.tile input{width:100%}
+.goal-bar{height:10px;border-radius:8px;background:#0a1828;border:1px solid #2a4a69;overflow:hidden;margin-top:6px}
+.goal-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#1fb7b0,#7ff7e4);border-radius:8px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.weak-list{display:flex;flex-wrap:wrap;gap:10px;color:#b8c9db;margin:10px 0}
+.weak-chip{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:12px;font-size:22px;color:#ffd0bd;background:linear-gradient(180deg,#3a2029,#2a1520);border:1px solid #87515b;box-shadow:0 4px 0 #1a0c12;transition:transform .18s}
+.weak-chip:hover{transform:translateY(-3px)}
+.weak-chip small{font-size:12px;color:#ffa36d}
+.shortcuts{margin:10px 0 0}
+.ver-chip{display:inline-block;padding:1px 9px;border-radius:10px;background:#4ef0d61a;border:1px solid #4ef0d655;color:#a8fff0;font-size:13px}
+.about-tag{color:#cfe3f3}
+.brand-plate{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0;padding:16px 18px;border-radius:18px;border:1px solid #7a4a3a;background:linear-gradient(135deg,#2a1a24,#1a1c30 60%,#0f2a36);box-shadow:0 6px 0 #0a1020,0 18px 34px -18px #e5481f99;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.brand-plate:hover{transform:translateY(-3px) rotateX(3deg)}
+.brand-plate .krb{font-size:22px;padding:4px 14px}
+.brand-plate div{display:grid;gap:2px;min-width:0}.brand-plate b{font-size:clamp(16px,4.4vw,20px)}.brand-plate span:not(.krb){color:#ffc7ab;letter-spacing:.3px}
+.about-facts{display:grid;grid-template-columns:max-content 1fr;gap:10px 16px;margin:10px 0}
+.about-facts dt{color:var(--muted);font-size:13px}.about-facts dd{margin:0;line-height:1.6;min-width:0}
+.about-facts button{margin:0 8px 0 0}
+@media(max-width:600px){.about-facts{grid-template-columns:1fr;gap:2px}.about-facts dd{margin-bottom:10px}.tile:hover{transform:none}}
+.high-contrast .tile,.high-contrast .brand-plate,.high-contrast .weak-chip{background:#000;border:2px solid #fff;box-shadow:none;color:#fff}
+.reduced-motion .tile:hover,.reduced-motion .brand-plate:hover,.reduced-motion .weak-chip:hover{transform:none!important}
+@media(prefers-reduced-motion:reduce){.tile:hover,.brand-plate:hover,.weak-chip:hover{transform:none!important}.goal-bar span{transition:none}}

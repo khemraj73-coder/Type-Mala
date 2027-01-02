@@ -1,17 +1,31 @@
-MIT License
+Type-Mala Source-Available Proprietary License
 
-Copyright (c) 2026 Khemraj Bhattarai
+Copyright (c) 2026 Khemraj Bhattarai. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Type-Mala ("the Software") is made available in source form for viewing,
+study, security review and personal, non-commercial use of the official
+builds published at https://github.com/khemraj73-coder/Type-Mala/releases.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+You MAY:
+- view and read the source code;
+- install and run the official release builds for your own personal,
+  educational or classroom use, free of charge;
+- report issues and suggest changes to the author.
+
+You MAY NOT, without prior written permission from the copyright holder:
+- copy, modify, merge, publish, distribute, sublicense, sell or host the
+  Software or derivative works, in source or binary form;
+- remove or alter the KRB · Khemraj Bhattarai branding or this notice;
+- use the name "Type-Mala", "KRB" or the app icon for another product.
+
+Third-party components (for example Noto Sans Devanagari under the SIL Open
+Font License, and the build tools listed in THIRD_PARTY_NOTICES.md) remain
+under their own licenses. The lesson texts are covered by CONTENT_LICENSE.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE
+USE OF THE SOFTWARE.
+
+Contact: Khemraj73@gmail.com

@@ -1,6 +1,6 @@
-; SPDX-License-Identifier: MIT
+; SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 ; Copyright (c) 2026 Khemraj Bhattarai
-#define AppVersion "0.4.0"
+#define AppVersion "0.5.0"
 
 [Setup]
 AppId={{C9D58B3E-8C41-4E79-8C6F-6E0B9C6A3E21}

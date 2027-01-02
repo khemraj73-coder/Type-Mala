@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 # Copyright (c) 2026 Khemraj Bhattarai
 """Launch the real Type-Mala UI in Edge WebView2 on a Windows CI runner."""
 import threading

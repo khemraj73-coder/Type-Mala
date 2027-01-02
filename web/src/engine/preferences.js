@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 // Copyright (c) 2026 Khemraj Bhattarai
 
 export const DEFAULT_PREFERENCES = Object.freeze({
@@ -6,7 +6,8 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   highContrast: false,
   reducedMotion: false,
   soundEnabled: false,
-  profile: "default"
+  profile: "default",
+  dailyGoal: 3
 });
 
 export function normalizePreferences(value = {}) {
@@ -16,6 +17,7 @@ export function normalizePreferences(value = {}) {
     highContrast: value.highContrast === true,
     reducedMotion: value.reducedMotion === true,
     soundEnabled: value.soundEnabled === true,
+    dailyGoal: Number.isFinite(Number(value.dailyGoal)) && value.dailyGoal !== null && value.dailyGoal !== "" ? Math.min(20, Math.max(1, Math.round(Number(value.dailyGoal)))) : 3,
     profile: typeof value.profile === "string" && value.profile.trim() ? value.profile.trim().slice(0, 40) : "default"
   };
 }

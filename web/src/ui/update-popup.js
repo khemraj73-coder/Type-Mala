@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 // Copyright (c) 2026 Khemraj Bhattarai
 import { checkForUpdate, detectPlatform } from "../engine/updater.js";
 const SKIP_KEY = "type-mala-skip-version";
@@ -33,10 +33,17 @@ export function startUpdateChecks({ doc, current, storage, nav = navigator, open
     doc.body.append(wrap);
     go.focus();
   }
+  async function checkNow() {
+    if (nav.onLine === false) return "offline";
+    const info = await checkForUpdate({ current, platform, skipped: "" });
+    if (!info) return "current";
+    shown = true; show(info); return "available";
+  }
   const view = doc.defaultView;
   view.addEventListener("online", () => { setNote(false); setTimeout(run, 1500); });
   view.addEventListener("offline", () => setNote(true));
   setNote(nav.onLine === false);
   // Never block startup: first check runs well after the UI is interactive.
   setTimeout(run, 2500);
+  return { checkNow };
 }

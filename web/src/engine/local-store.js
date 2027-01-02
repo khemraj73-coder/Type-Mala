@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 // Copyright (c) 2026 Khemraj Bhattarai
 // Browser-side progress store with the same API and validation rules as the
 // Python/SQLite bridge (src/type_mala/storage.py). Used by the Web/PWA,

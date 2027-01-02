@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 // Copyright (c) 2026 Khemraj Bhattarai
 import {tokenizeAksharas} from "./akshara.js";
 export function calculateMetrics({typed="",expected="",startedAt=0,endedAt=globalThis.performance?.now?.()??Date.now(),errors}={}){

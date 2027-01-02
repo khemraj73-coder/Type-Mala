@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-KRB-Source-Available
 // Copyright (c) 2026 Khemraj Bhattarai
 // Type-Mala desktop shell (Windows, macOS, Linux). Serves the bundled offline web
 // app from a private app:// origin so ES modules work and local progress keeps a

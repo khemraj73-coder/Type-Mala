@@ -1,5 +1,5 @@
 # Project progress
-Last updated: 2026-12-30 (v0.4.0)
+Last updated: 2027-01-01 (v0.5.0)
 
 ## Platform status (पूर्ण / आंशिक / छैन)
 | Platform | Status | Package | Notes |
@@ -19,6 +19,10 @@ All builds share `web/` and save progress on the device (Python build: SQLite; o
 3. Pages workflow (manual) + Playwright fit/offline job in CI (local check script used for v0.4.0: 360x740, 412x915, 768x1024, 1366x768, no horizontal overflow).
 4. On-screen Nepali tap keyboard for phones; streak + weak-key heatmap.
 5. Measure startup time with mobile throttling and report before/after.
+
+## v0.5.0 (2027-01-01)
+- Streak + daily goal, weak aksharas, auto-save on completion, next lesson, copy result, shortcuts, remembered selection, manual update check, premium About, proprietary source-available LICENSE.
+- Still open: electron-updater, in-app APK install, on-screen Nepali tap keyboard, startup-time measurement, Pages deploy verification.
 
 ## v0.4.0 (2026-12-30)
 - Update popup on all platforms (Releases API, 6s timeout, never blocks startup, silent offline, Later / Skip version, picks .exe/.dmg/.apk/.AppImage/.ipa for the device).
